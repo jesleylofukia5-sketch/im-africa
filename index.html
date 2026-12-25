@@ -263,7 +263,41 @@ updateUserInterface(data.session?.user||null);
 loadPosts();
 });
 }
-function likePost(button){button.textContent=button.textContent.includes("J'aime")?"❤️ J’aime":"♡ J'aime";}
+async function likePost(button){
+ if(!currentUser){
+  alert("Connectez-vous pour aimer une publication.");
+  openAuth();
+  return;
+ }
+
+ const postId=Number(button.dataset.postId);
+ const liked=button.dataset.liked==="true";
+ button.disabled=true;
+
+ try{
+  if(liked){
+   const {error}=await supabaseClient
+    .from("likes")
+    .delete()
+    .eq("post_id",postId)
+    .eq("user_id",currentUser.id);
+   if(error)throw error;
+  }else{
+   const {error}=await supabaseClient
+    .from("likes")
+    .insert([{post_id:postId,user_id:currentUser.id}]);
+   if(error)throw error;
+  }
+
+  await loadPosts();
+
+ }catch(error){
+  console.error(error);
+  alert("Impossible d'enregistrer votre J'aime : "+error.message);
+ }finally{
+  button.disabled=false;
+ }
+}
 function commentPost(button){const box=button.closest(".post").querySelector(".comment-box input");if(box)box.focus();else alert("Les commentaires enregistrés seront ajoutés dans une prochaine étape.");}
 function sendComment(button){const input=button.previousElementSibling;const value=input.value.trim();if(!value)return;const comment=document.createElement("p");comment.style.padding="10px 16px";comment.textContent="💬 "+value;button.closest(".post").appendChild(comment);input.value="";}
 function sharePost(){if(navigator.share){navigator.share({title:"IM'AFRICA",text:"Découvrez IM'AFRICA — One World. One Connection."}).catch(()=>{});}else{alert("Partagez IM'AFRICA avec vos amis !");}}
