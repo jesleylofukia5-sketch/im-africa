@@ -76,11 +76,13 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 <h3>Quoi de neuf ?</h3><br>
 <textarea id="postInput" placeholder="Partagez quelque chose avec le monde..."></textarea>
 <div class="composer-actions">
-<button class="action-btn" type="button" onclick="showMediaNotice()">📷 Photo</button>
-<button class="action-btn" type="button" onclick="showMediaNotice()">🎥 Vidéo</button>
+<button class="action-btn" type="button" onclick="chooseMedia('image/*')">📷 Photo</button>
+<button class="action-btn" type="button" onclick="chooseMedia('video/mp4,video/webm,video/quicktime')">🎥 Vidéo</button>
 <button class="publish" type="button" onclick="publishPost()">Publier</button>
 </div>
-<small style="display:block;margin-top:10px;color:#888">La publication de textes est activée. Les photos et vidéos seront ajoutées dans une prochaine étape.</small>
+<input id="mediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onchange="previewMedia(event)">
+<div id="mediaPreview" style="margin-top:10px"></div>
+<small style="display:block;margin-top:10px;color:#888">Photos et vidéos : formats image courants et MP4/WebM/MOV, taille maximale conseillée 50 MB.</small>
 </div>
 <div id="feedMessage" aria-live="polite">Chargement des publications...</div>
 <div id="feed">
@@ -136,7 +138,20 @@ let currentUser = null;
 
 function openAuth(){document.getElementById("authOverlay").style.display="flex";document.getElementById("authMessage").textContent="";}
 function closeAuth(){document.getElementById("authOverlay").style.display="none";}
-function showMediaNotice(){alert("La publication de textes est disponible. L'envoi de photos et vidéos sera activé dans une prochaine étape.");}
+let selectedMedia = null;
+function chooseMedia(kind){
+ const input=document.getElementById("mediaInput");
+ input.accept=kind; input.click();
+}
+function previewMedia(event){
+ selectedMedia=event.target.files?.[0]||null;
+ const box=document.getElementById("mediaPreview"); box.innerHTML="";
+ if(!selectedMedia)return;
+ if(selectedMedia.size>50*1024*1024){alert("Le fichier dépasse 50 MB. Choisissez un fichier plus léger.");event.target.value="";selectedMedia=null;return;}
+ if(!selectedMedia.type.startsWith("image/")&&!selectedMedia.type.startsWith("video/")){alert("Choisissez une image ou une vidéo.");event.target.value="";selectedMedia=null;return;}
+ const label=document.createElement("div");label.style.cssText="padding:10px;background:#fff4d9;border-radius:9px;color:#946a17";label.textContent="Fichier sélectionné : "+selectedMedia.name+" ("+(selectedMedia.size/1024/1024).toFixed(1)+" MB) ";
+ const remove=document.createElement("button");remove.type="button";remove.textContent="Retirer";remove.style.cssText="margin-left:8px;border:0;background:transparent;color:#a33";remove.onclick=()=>{selectedMedia=null;document.getElementById("mediaInput").value="";box.innerHTML="";};label.appendChild(remove);box.appendChild(label);
+}
 
 function toggleAuthMode(){
 authMode=authMode==="login"?"signup":"login";
@@ -191,27 +206,34 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{updateUserInterface(ses
 
 /* Enregistrement des publications dans Supabase */
 async function publishPost(){
-if(!currentUser){alert("Connectez-vous pour publier sur IM'AFRICA.");openAuth();return;}
-const input=document.getElementById("postInput");
-const content=input.value.trim();
-if(!content){alert("Écrivez quelque chose avant de publier.");return;}
-const button=document.querySelector(".publish");
-button.disabled=true;button.textContent="Publication...";
-try{
-const authorName=currentUser.user_metadata?.full_name||currentUser.email||"Utilisateur";
-const {error}=await supabaseClient.from("posts").insert([{author_id:currentUser.id,author_name:authorName,content:content}]);
-if(error)throw error;
-input.value="";
-await loadPosts();
-alert("Votre publication a été enregistrée !");
-}catch(error){console.error("Erreur de publication :",error);alert("Impossible de publier : "+(error.message||"erreur inconnue"));}
-finally{button.disabled=false;button.textContent="Publier";}
+ if(!currentUser){alert("Connectez-vous pour publier sur IM'AFRICA.");openAuth();return;}
+ const input=document.getElementById("postInput");
+ const content=input.value.trim();
+ if(!content&&!selectedMedia){alert("Écrivez un texte ou choisissez une photo/vidéo avant de publier.");return;}
+ const button=document.querySelector(".publish");button.disabled=true;button.textContent="Publication...";
+ try{
+  const authorName=currentUser.user_metadata?.full_name||currentUser.email||"Utilisateur";
+  let mediaUrl=null, mediaType=null;
+  if(selectedMedia){
+   const extension=(selectedMedia.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');
+   const path=currentUser.id+"/"+Date.now()+"."+extension;
+   const {error:uploadError}=await supabaseClient.storage.from("post-media").upload(path,selectedMedia,{contentType:selectedMedia.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {data:urlData}=supabaseClient.storage.from("post-media").getPublicUrl(path);
+   mediaUrl=urlData.publicUrl;mediaType=selectedMedia.type.startsWith("video/")?"video":"image";
+  }
+  const {error}=await supabaseClient.from("posts").insert([{author_id:currentUser.id,author_name:authorName,content:content,media_url:mediaUrl,media_type:mediaType}]);
+  if(error)throw error;
+  input.value="";selectedMedia=null;document.getElementById("mediaInput").value="";document.getElementById("mediaPreview").innerHTML="";
+  await loadPosts();alert("Votre publication a été enregistrée !");
+ }catch(error){console.error("Erreur de publication :",error);alert("Impossible de publier : "+(error.message||"erreur inconnue"));}
+ finally{button.disabled=false;button.textContent="Publier";}
 }
 
 async function loadPosts(){
 const feed=document.getElementById("feed");
 const status=document.getElementById("feedMessage");
-const {data,error}=await supabaseClient.from("posts").select("id,author_id,author_name,content,created_at").order("created_at",{ascending:false});
+const {data,error}=await supabaseClient.from("posts").select("id,author_id,author_name,content,media_url,media_type,created_at").order("created_at",{ascending:false});
 if(error){console.error("Erreur de chargement :",error);status.textContent="Impossible de charger les publications enregistrées.";return;}
 feed.querySelectorAll(".saved-post").forEach(post=>post.remove());
 if(!data||data.length===0){status.textContent="Aucune publication de membre pour le moment. Soyez le premier à publier !";return;}
@@ -225,7 +247,12 @@ const date=document.createElement("small");const created=item.created_at?new Dat
 date.textContent=created&&!Number.isNaN(created.getTime())?created.toLocaleString("fr-FR"):"Publication IM'AFRICA";
 info.append(name,document.createElement("br"),date);header.append(avatar,info);
 const text=document.createElement("div");text.className="post-text";text.textContent=item.content||"";
-post.append(header,text);feed.appendChild(post);
+  post.append(header);if(item.content)post.append(text);
+  if(item.media_url){
+   if(item.media_type==="video") {const video=document.createElement("video");video.src=item.media_url;video.controls=true;video.playsInline=true;video.style.cssText="width:100%;max-height:480px;background:#000";post.append(video);}
+   else {const img=document.createElement("img");img.src=item.media_url;img.alt="Photo publiée sur IM'AFRICA";img.className="post-image";post.append(img);}
+  }
+  feed.appendChild(post);
 });
 }
 
