@@ -73,7 +73,7 @@ function toggleAuthMode(){authMode=authMode==="login"?"signup":"login";document.
 document.getElementById("authForm").addEventListener("submit",async event=>{event.preventDefault();const name=document.getElementById("fullName").value.trim(),email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,message=document.getElementById("authMessage"),submit=document.getElementById("authSubmit");message.style.color="#a87917";message.textContent="Veuillez patienter...";submit.disabled=true;try{if(authMode==="signup"){if(!name)throw new Error("Entrez votre nom complet.");const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:window.location.origin+window.location.pathname}});if(error)throw error;message.style.color="green";message.textContent=data.session?"Compte créé avec succès !":"Compte créé ! Consultez votre e-mail pour confirmer votre adresse, puis connectez-vous."}else{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;message.style.color="green";message.textContent="Connexion réussie !"}}catch(error){message.style.color="#c0392b";message.textContent=error.message||"Une erreur est survenue."}finally{submit.disabled=false}});
 function updateUserInterface(user){currentUser=user;const nameElement=document.getElementById("userName"),button=document.getElementById("authButton");if(user){nameElement.textContent=user.user_metadata?.full_name||user.email||"Utilisateur";button.textContent="Déconnexion";button.onclick=logout}else{nameElement.textContent="";button.textContent="Connexion";button.onclick=openAuth}}
 async function logout(){if(inboxChannel){await supabaseClient.removeChannel(inboxChannel);inboxChannel=null}const {error}=await supabaseClient.auth.signOut();if(error){alert("Erreur lors de la déconnexion : "+error.message);return}alert("Vous êtes déconnecté d'IM'AFRICA.")}
-let postsChannel=null,postsRefreshTimer=null;
+let postsChannel=null,postsRefreshTimer=null,postInteractionsChannel=null,postInteractionsRefreshTimer=null;
 function startPostsRealtime(){
  if(postsChannel){supabaseClient.removeChannel(postsChannel);postsChannel=null;}
  postsChannel=supabaseClient.channel("im-africa-posts-live")
@@ -87,7 +87,24 @@ function startPostsRealtime(){
    else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){console.warn("Temps réel des publications :",status);}
   });
 }
+// Actualise aussi les compteurs et commentaires lorsque quelqu'un interagit avec une publication.
+function startPostInteractionsRealtime(){
+ if(postInteractionsChannel){supabaseClient.removeChannel(postInteractionsChannel);postInteractionsChannel=null;}
+ postInteractionsChannel=supabaseClient.channel("im-africa-post-interactions-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"likes"},()=>{
+   clearTimeout(postInteractionsRefreshTimer);
+   postInteractionsRefreshTimer=setTimeout(()=>loadPosts(),450);
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"comments"},()=>{
+   clearTimeout(postInteractionsRefreshTimer);
+   postInteractionsRefreshTimer=setTimeout(()=>loadPosts(),450);
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Temps réel des réactions/commentaires :",status);
+  });
+}
 startPostsRealtime();
+startPostInteractionsRealtime();
 supabaseClient.auth.onAuthStateChange((_event,session)=>{updateUserInterface(session?.user||null);if(session?.user){ensureCallListener();loadStories()}else if(callInboxChannel){supabaseClient.removeChannel(callInboxChannel);callInboxChannel=null}loadPosts()});
 async function publishPost(){if(!currentUser){alert("Connectez-vous pour publier sur IM'AFRICA.");openAuth();return}const input=document.getElementById("postInput"),content=input.value.trim();if(!content&&!selectedMedia){alert("Écrivez un texte ou choisissez une photo/vidéo avant de publier.");return}const button=document.querySelector(".publish");button.disabled=true;button.textContent="Publication...";try{const authorName=currentUser.user_metadata?.full_name||currentUser.email||"Utilisateur";let mediaUrl=null,mediaType=null;if(selectedMedia){const extension=(selectedMedia.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+"/"+Date.now()+"."+extension;const {error:uploadError}=await supabaseClient.storage.from("post-media").upload(path,selectedMedia,{contentType:selectedMedia.type,upsert:false});if(uploadError)throw uploadError;const {data:urlData}=supabaseClient.storage.from("post-media").getPublicUrl(path);mediaUrl=urlData.publicUrl;mediaType=selectedMedia.type.startsWith("video/")?"video":"image"}const {error}=await supabaseClient.from("posts").insert([{author_id:currentUser.id,author_name:authorName,content,media_url:mediaUrl,media_type:mediaType}]);if(error)throw error;input.value="";selectedMedia=null;document.getElementById("mediaInput").value="";document.getElementById("mediaPreview").innerHTML="";await loadPosts();alert("Votre publication a été enregistrée !")}catch(error){console.error("Erreur de publication :",error);alert("Impossible de publier : "+(error.message||"erreur inconnue"))}finally{button.disabled=false;button.textContent="Publier"}}
 async function loadPosts(){const feed=document.getElementById("feed"),status=document.getElementById("feedMessage");const {data,error}=await supabaseClient.from("posts").select("id,author_id,author_name,content,media_url,media_type,created_at").order("created_at",{ascending:false});if(error){console.error("Erreur de chargement :",error);status.textContent="Impossible de charger les publications enregistrées.";return}feed.querySelectorAll(".saved-post").forEach(post=>post.remove());if(!data||data.length===0){status.textContent="Aucune publication de membre pour le moment. Soyez le premier à publier !";return}status.textContent="Publications de la communauté IM'AFRICA";
