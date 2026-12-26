@@ -35,7 +35,7 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 .call-actions{display:flex;gap:8px;margin-left:auto}.call-actions button{border:0;border-radius:20px;padding:8px 11px;background:#fff4d9;color:#946a17;font-weight:bold}.call-overlay{display:none;position:fixed;inset:0;background:#000b;z-index:2000;align-items:center;justify-content:center;padding:18px}.call-box{width:min(520px,100%);background:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 12px 50px #0005}.call-box h2{color:#a87917;margin-bottom:10px}.call-box p{color:#666;margin:10px}.call-videos{position:relative;background:#111;border-radius:14px;overflow:hidden;min-height:220px;margin:14px 0}.call-videos video{width:100%;max-height:55vh;object-fit:cover;background:#111}.call-videos video#remoteVideo{display:block}.call-videos video#localVideo{position:absolute;right:10px;bottom:10px;width:28%;max-height:130px;border:2px solid white;border-radius:10px}.call-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.call-buttons button{border:0;border-radius:22px;padding:11px 17px;background:#c99a32;color:white;font-weight:bold}.call-buttons .danger{background:#c0392b}.call-buttons .secondary{background:#555}
 </style>
 </head><body>
-<header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:17px;padding:2px 4px">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
+<header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
 <div class="container"><aside class="sidebar"><div class="menu"><div class="menu-item active">🏠 Accueil</div><div class="menu-item" onclick="openFriends()">👥 Amis</div><div class="menu-item">👨‍👩‍👧 Groupes</div><div class="menu-item">📄 Pages</div><div class="menu-item">▶️ Vidéos</div><div class="menu-item">🛍️ Marketplace</div><div class="menu-item" onclick="openMessenger()">💬 Messenger</div><div class="menu-item">🔔 Notifications</div><div class="menu-item">📅 Événements</div><div class="menu-item">⚙️ Paramètres</div></div><div class="premium"><h3>👑 IM'AFRICA</h3><h2>Premium</h2><p>Une nouvelle expérience sociale.</p><button>Découvrir</button></div></aside>
 <main><div class="stories" id="stories"><button class="story story-create" type="button" onclick="openStoryCreator()"><span><b>＋</b>Créer une story</span></button></div>
 <div class="composer"><h3>Quoi de neuf ?</h3><br><textarea id="postInput" placeholder="Partagez quelque chose avec le monde..."></textarea><div class="composer-actions"><button class="action-btn" type="button" onclick="chooseMedia('image/*')">📷 Photo</button><button class="action-btn" type="button" onclick="chooseMedia('video/mp4,video/webm,video/quicktime')">🎥 Vidéo</button><button class="publish" type="button" onclick="publishPost()">Publier</button></div><input id="mediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onchange="previewMedia(event)"><div id="mediaPreview" style="margin-top:10px"></div><small style="display:block;margin-top:10px;color:#888">Photos et vidéos : formats image courants et MP4/WebM/MOV, taille maximale conseillée 50 MB.</small></div>
@@ -66,7 +66,8 @@ const SUPABASE_URL="https://zvnupwlkfqrczyuxxmwz.supabase.co";
 const SUPABASE_KEY="sb_publishable_KRNyiBi61FSQ6uC_EwdP2g_qFcWSV30";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let authMode="login",currentUser=null,selectedMedia=null;
-let commentNotificationChannel=null,commentUnreadCount=0,likeNotificationChannel=null,likeUnreadCount=0;
+let commentNotificationChannel=null,commentUnreadCount=0,likeNotificationChannel=null,likeUnreadCount=0,storyReactionNotificationChannel=null,storyUnreadCount=0,repostNotificationChannel=null,repostUnreadCount=0;
+let notificationSetupPromise=null,notificationSetupUserId=null;
 function openAuth(){document.getElementById("authOverlay").style.display="flex";document.getElementById("authMessage").textContent=""}function closeAuth(){document.getElementById("authOverlay").style.display="none"}
 function chooseMedia(kind){const input=document.getElementById("mediaInput");input.accept=kind;input.click()}
 function previewMedia(event){selectedMedia=event.target.files?.[0]||null;const box=document.getElementById("mediaPreview");box.innerHTML="";if(!selectedMedia)return;if(selectedMedia.size>50*1024*1024){alert("Le fichier dépasse 50 MB. Choisissez un fichier plus léger.");event.target.value="";selectedMedia=null;return}if(!selectedMedia.type.startsWith("image/")&&!selectedMedia.type.startsWith("video/")){alert("Choisissez une image ou une vidéo.");event.target.value="";selectedMedia=null;return}const label=document.createElement("div");label.style.cssText="padding:10px;background:#fff4d9;border-radius:9px;color:#946a17";label.textContent="Fichier sélectionné : "+selectedMedia.name+" ("+(selectedMedia.size/1024/1024).toFixed(1)+" MB) ";const remove=document.createElement("button");remove.type="button";remove.textContent="Retirer";remove.style.cssText="margin-left:8px;border:0;background:transparent;color:#a33";remove.onclick=()=>{selectedMedia=null;document.getElementById("mediaInput").value="";box.innerHTML=""};label.appendChild(remove);box.appendChild(label)}
@@ -106,7 +107,21 @@ function startPostInteractionsRealtime(){
 }
 startPostsRealtime();
 startPostInteractionsRealtime();
-supabaseClient.auth.onAuthStateChange((_event,session)=>{updateUserInterface(session?.user||null);if(session?.user){ensureCallListener();loadStories();startCommentNotifications();startLikeNotifications()}else{if(likeNotificationChannel){supabaseClient.removeChannel(likeNotificationChannel);likeNotificationChannel=null}if(callInboxChannel){supabaseClient.removeChannel(callInboxChannel);callInboxChannel=null}if(commentNotificationChannel){supabaseClient.removeChannel(commentNotificationChannel);commentNotificationChannel=null}}loadPosts()});
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ updateUserInterface(session?.user||null);
+ // Laisser d'abord Supabase terminer son traitement d'authentification.
+ // Les requêtes Realtime sont ensuite lancées hors du callback Auth.
+ setTimeout(()=>{
+  if(session?.user){
+   if(currentUser?.id!==session.user.id)return;
+   ensureCallListener();loadStories();startAllNotificationListeners();
+  }else{
+   stopNotificationListeners();
+   if(callInboxChannel){supabaseClient.removeChannel(callInboxChannel);callInboxChannel=null;}
+  }
+  loadPosts();
+ },0);
+});
 async function publishPost(){if(!currentUser){alert("Connectez-vous pour publier sur IM'AFRICA.");openAuth();return}const input=document.getElementById("postInput"),content=input.value.trim();if(!content&&!selectedMedia){alert("Écrivez un texte ou choisissez une photo/vidéo avant de publier.");return}const button=document.querySelector(".publish");button.disabled=true;button.textContent="Publication...";try{const authorName=currentUser.user_metadata?.full_name||currentUser.email||"Utilisateur";let mediaUrl=null,mediaType=null;if(selectedMedia){const extension=(selectedMedia.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+"/"+Date.now()+"."+extension;const {error:uploadError}=await supabaseClient.storage.from("post-media").upload(path,selectedMedia,{contentType:selectedMedia.type,upsert:false});if(uploadError)throw uploadError;const {data:urlData}=supabaseClient.storage.from("post-media").getPublicUrl(path);mediaUrl=urlData.publicUrl;mediaType=selectedMedia.type.startsWith("video/")?"video":"image"}const {error}=await supabaseClient.from("posts").insert([{author_id:currentUser.id,author_name:authorName,content,media_url:mediaUrl,media_type:mediaType}]);if(error)throw error;input.value="";selectedMedia=null;document.getElementById("mediaInput").value="";document.getElementById("mediaPreview").innerHTML="";await loadPosts();alert("Votre publication a été enregistrée !")}catch(error){console.error("Erreur de publication :",error);alert("Impossible de publier : "+(error.message||"erreur inconnue"))}finally{button.disabled=false;button.textContent="Publier"}}
 async function loadPosts(){const feed=document.getElementById("feed"),status=document.getElementById("feedMessage");const {data,error}=await supabaseClient.from("posts").select("id,author_id,author_name,content,media_url,media_type,created_at").order("created_at",{ascending:false});if(error){console.error("Erreur de chargement :",error);status.textContent="Impossible de charger les publications enregistrées.";return}feed.querySelectorAll(".saved-post").forEach(post=>post.remove());if(!data||data.length===0){status.textContent="Aucune publication de membre pour le moment. Soyez le premier à publier !";return}status.textContent="Publications de la communauté IM'AFRICA";
 for(const item of data){const post=document.createElement("article");post.className="post saved-post";const header=document.createElement("div");header.className="post-header";const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=(item.author_name||"U").trim().charAt(0).toUpperCase();const info=document.createElement("div"),name=document.createElement("strong");name.textContent=item.author_name||"Utilisateur";const date=document.createElement("small"),created=item.created_at?new Date(item.created_at):null;date.textContent=created&&!Number.isNaN(created.getTime())?created.toLocaleString("fr-FR"):"Publication IM'AFRICA";info.append(name,document.createElement("br"),date);header.append(avatar,info);const content=document.createElement("div");content.className="post-text";content.textContent=item.content||"";post.append(header);if(item.content)post.append(content);if(item.media_url){if(item.media_type==="video"){const video=document.createElement("video");video.src=item.media_url;video.controls=true;video.playsInline=true;video.style.cssText="width:100%;max-height:480px;background:#000";post.append(video)}else{const img=document.createElement("img");img.src=item.media_url;img.alt="Photo publiée sur IM'AFRICA";img.className="post-image";post.append(img)}}
@@ -338,7 +353,14 @@ function previousStory(){clearTimeout(storyTimer);if(storyIndex>0){storyIndex--;
 async function closeStoryViewer(){clearTimeout(storyTimer);if(storyReactionChannel){await supabaseClient.removeChannel(storyReactionChannel);storyReactionChannel=null}document.getElementById('storyViewer').style.display='none';document.getElementById('storyViewerContent').replaceChildren()}
 async function deleteCurrentStory(){const st=activeStories[storyIndex];if(!st||st.user_id!==currentUser?.id)return;if(!confirm('Supprimer cette story ?'))return;const {error}=await supabaseClient.from('stories').delete().eq('id',st.id).eq('user_id',currentUser.id);if(error){alert('Suppression impossible : '+error.message);return}activeStories.splice(storyIndex,1);if(activeStories.length)showCurrentStory();else closeStoryViewer();await loadStories()}
 function openLinkedPost(){const id=new URLSearchParams(window.location.search).get("publication");if(!id)return;setTimeout(()=>{const target=document.getElementById("post-"+id);if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.style.outline="2px solid #d6ad55";setTimeout(()=>target.style.outline="",2500)}},900)}
-async function checkSession(){const {data,error}=await supabaseClient.auth.getSession();if(error){console.error("Erreur de session :",error.message);return}updateUserInterface(data.session?.user||null);await loadPosts();openLinkedPost();await loadStories();if(currentUser){startInboxNotifications();ensureCallListener();loadCallHistory();startFriendRequestNotifications();startCommentNotifications();startLikeNotifications()}else{if(friendRequestChannel){supabaseClient.removeChannel(friendRequestChannel);friendRequestChannel=null;}updateFriendBadge(0)}}
+async function checkSession(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){console.error("Erreur de session :",error.message);return;}
+ updateUserInterface(data.session?.user||null);
+ await loadPosts();openLinkedPost();await loadStories();
+ if(currentUser){startInboxNotifications();ensureCallListener();loadCallHistory();await startAllNotificationListeners();}
+ else{stopNotificationListeners();updateFriendBadge(0);}
+}
 async function likePost(button){if(!currentUser){alert("Connectez-vous pour aimer une publication.");openAuth();return}const postId=Number(button.dataset.postId);if(!Number.isFinite(postId)){alert("Cette publication officielle de démonstration ne prend pas encore en charge les J'aime enregistrés.");return}const liked=button.dataset.liked==="true";button.disabled=true;try{if(liked){const {error}=await supabaseClient.from("likes").delete().eq("post_id",postId).eq("user_id",currentUser.id);if(error)throw error}else{const {error}=await supabaseClient.from("likes").insert([{post_id:postId,user_id:currentUser.id}]);if(error)throw error}await loadPosts()}catch(error){console.error(error);alert("Impossible d'enregistrer votre J'aime : "+error.message)}finally{button.disabled=false}}
 async function loadPostComments(postId){const box=document.getElementById("comments-"+postId);if(!box)return;const {data:rows,error}=await supabaseClient.from("comments").select("id,post_id,user_id,parent_comment_id,content,created_at,updated_at").eq("post_id",postId).order("created_at",{ascending:true});if(error){box.textContent="Impossible de charger les commentaires : "+error.message;return}box.replaceChildren();if(!rows?.length){const empty=document.createElement("div");empty.className="comment-empty";empty.textContent="Aucun commentaire pour le moment. Soyez le premier à réagir.";box.append(empty);return}const ids=[...new Set(rows.map(r=>r.user_id))];const {data:profiles}=await supabaseClient.from("profiles").select("id,full_name").in("id",ids);const names=new Map((profiles||[]).map(p=>[p.id,p.full_name]));const roots=rows.filter(r=>!r.parent_comment_id),children=new Map();for(const r of rows.filter(r=>r.parent_comment_id)){if(!children.has(r.parent_comment_id))children.set(r.parent_comment_id,[]);children.get(r.parent_comment_id).push(r)}const render=(r,target)=>{const item=document.createElement("div");item.className="comment-item";const meta=document.createElement("div");meta.className="comment-meta";meta.textContent=names.get(r.user_id)||"Membre IM-AFRICA";const time=document.createElement("span");time.className="comment-time";time.textContent=r.created_at?new Date(r.created_at).toLocaleString("fr-FR"):"";meta.append(time);const body=document.createElement("p");body.className="comment-content";body.textContent=r.content;const tools=document.createElement("div");tools.className="comment-tools";const reply=document.createElement("button");reply.type="button";reply.textContent="Répondre";reply.onclick=()=>{const v=prompt("Votre réponse :");if(v&&v.trim())createComment(postId,v.trim(),r.id)};tools.append(reply);if(currentUser?.id===r.user_id){const edit=document.createElement("button");edit.type="button";edit.textContent="Modifier";edit.onclick=async()=>{const v=prompt("Modifier votre commentaire :",r.content);if(v===null||!v.trim())return;const {error}=await supabaseClient.from("comments").update({content:v.trim(),updated_at:new Date().toISOString()}).eq("id",r.id).eq("user_id",currentUser.id);if(error)alert("Modification impossible : "+error.message);else loadPostComments(postId)};const del=document.createElement("button");del.type="button";del.textContent="Supprimer";del.onclick=async()=>{if(!confirm("Supprimer ce commentaire ?"))return;const {error}=await supabaseClient.from("comments").delete().eq("id",r.id).eq("user_id",currentUser.id);if(error)alert("Suppression impossible : "+error.message);else{await loadPostComments(postId);loadPosts()}};tools.append(edit,del)}item.append(meta,body,tools);const kids=children.get(r.id)||[];if(kids.length){const replies=document.createElement("div");replies.className="comment-replies";kids.forEach(k=>render(k,replies));item.append(replies)}target.append(item)};roots.forEach(r=>render(r,box))}
 async function createComment(postId,content,parentId=null){if(!currentUser){alert("Connectez-vous pour commenter.");openAuth();return}const {error}=await supabaseClient.from("comments").insert([{post_id:postId,user_id:currentUser.id,content,parent_comment_id:parentId}]);if(error){alert("Commentaire non envoyé : "+error.message);return}await loadPostComments(postId);loadPosts()}
@@ -361,7 +383,7 @@ async function repostPost(original){
  const content="🔁 A repartagé la publication de "+originalName+(originalText?"\n\n"+originalText:"");
  if(!confirm("Reposter cette publication sur votre fil ?"))return;
  try{
-  const {error}=await supabaseClient.from("posts").insert([{author_id:currentUser.id,author_name:authorName,content,media_url:original.media_url||null,media_type:original.media_type||null}]);
+  const {error}=await supabaseClient.from("posts").insert([{author_id:currentUser.id,author_name:authorName,content,media_url:original.media_url||null,media_type:original.media_type||null,repost_of:original.id}]);
   if(error)throw error;
   await loadPosts();
   alert("Publication repartagée sur votre fil !");
@@ -382,15 +404,44 @@ async function runGlobalSearch(value){document.getElementById('globalSearchOverl
 async function openMemberProfile(person){const box=document.getElementById('profileContent');document.getElementById('profileOverlay').style.display='flex';box.textContent='Chargement du profil...';const {data:p}=await supabaseClient.from('profiles').select('id,full_name,avatar_url,created_at').eq('id',person.id).maybeSingle();const member=p||person;box.replaceChildren();const title=document.createElement('h2');title.textContent=member.full_name||'Membre IM-AFRICA';title.style.color='#a87917';box.append(title);if(member.avatar_url){const img=document.createElement('img');img.src=member.avatar_url;img.style.cssText='width:90px;height:90px;border-radius:50%;object-fit:cover;margin:12px 0';box.append(img)}const desc=document.createElement('p');desc.textContent='Membre de la communauté IM-AFRICA';desc.style.cssText='color:#777;margin:8px 0 16px';box.append(desc);const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';const add=document.createElement('button');add.textContent='👥 Ajouter en ami';add.onclick=async()=>{await sendFriendRequest(member.id)};const msg=document.createElement('button');msg.textContent='💬 Envoyer un message';msg.onclick=()=>{closeProfile();openMessenger();startConversation({id:member.id,full_name:member.full_name||'Membre'})};[add,msg].forEach(b=>{b.style.cssText='border:0;border-radius:20px;padding:10px 14px;background:#fff1ce;color:#805c13;font-weight:bold';actions.append(b)});box.append(actions);if(currentUser&&currentUser.id===member.id)add.style.display='none';}
 function closeProfile(){document.getElementById('profileOverlay').style.display='none'}
 
+// --- INITIALISATION CENTRALISEE DES NOTIFICATIONS ---
+async function startAllNotificationListeners(){
+ if(!currentUser)return;
+ const uid=currentUser.id;
+ if(notificationSetupUserId===uid && (friendRequestChannel||commentNotificationChannel||likeNotificationChannel||storyReactionNotificationChannel||repostNotificationChannel))return;
+ if(notificationSetupPromise){await notificationSetupPromise;if(notificationSetupUserId===uid)return;}
+ notificationSetupUserId=uid;
+ notificationSetupPromise=(async()=>{
+  await Promise.all([
+   startFriendRequestNotifications(),
+   startCommentNotifications(),
+   startLikeNotifications(),
+   startStoryReactionNotifications(),
+   startRepostNotifications()
+  ]);
+ })();
+ try{await notificationSetupPromise;}
+ catch(error){console.error('Initialisation des notifications IM-AFRICA :',error);notificationSetupUserId=null;}
+ finally{notificationSetupPromise=null;}
+}
+async function stopNotificationListeners(){
+ const channels=[friendRequestChannel,commentNotificationChannel,likeNotificationChannel,storyReactionNotificationChannel,repostNotificationChannel];
+ friendRequestChannel=null;commentNotificationChannel=null;likeNotificationChannel=null;storyReactionNotificationChannel=null;repostNotificationChannel=null;
+ notificationSetupUserId=null;notificationSetupPromise=null;
+ await Promise.all(channels.filter(Boolean).map(channel=>supabaseClient.removeChannel(channel)));
+ friendPendingCount=0;commentUnreadCount=0;likeUnreadCount=0;storyUnreadCount=0;repostUnreadCount=0;
+ renderNotificationBadge();
+}
+
 // --- DEMANDES D'AMIS IM-AFRICA ---
 let friendSearchTimer=null;
 let friendRequestChannel=null;
 let friendPendingCount=0;
 function updateFriendBadge(count){friendPendingCount=count;renderNotificationBadge();}
-function renderNotificationBadge(){const badge=document.getElementById("friendNotifBadge");if(!badge)return;const total=friendPendingCount+commentUnreadCount+likeUnreadCount;badge.textContent=total>99?"99+":String(total);badge.style.display=total>0?"inline-block":"none";}
+function renderNotificationBadge(){const badge=document.getElementById("friendNotifBadge");if(!badge)return;const total=friendPendingCount+commentUnreadCount+likeUnreadCount+storyUnreadCount+repostUnreadCount;badge.textContent=total>99?"99+":String(total);badge.style.display=total>0?"inline-block":"none";}
 async function refreshFriendBadge(){if(!currentUser)return;const {count,error}=await supabaseClient.from("friend_requests").select("id",{count:"exact",head:true}).eq("addressee_id",currentUser.id).eq("status","pending");if(error){console.warn("Compteur demandes d’amis :",error.message);return;}updateFriendBadge(count||0);}
 function showFriendRequestNotification(){const title="Nouvelle demande d’ami sur IM-AFRICA";if("Notification" in window && Notification.permission==="granted"){try{new Notification(title,{body:"Quelqu’un souhaite devenir votre ami."});}catch(e){}}let toast=document.getElementById("friendToast");if(!toast){toast=document.createElement("div");toast.id="friendToast";toast.style.cssText="position:fixed;top:80px;right:18px;z-index:4000;background:#fff;border-left:5px solid #c99a32;padding:15px 18px;border-radius:10px;box-shadow:0 5px 25px #0002;max-width:320px;cursor:pointer";toast.onclick=()=>{toast.remove();openFriendNotifications()};document.body.append(toast);}toast.textContent="🔔 Nouvelle demande d’ami ! Appuyez pour consulter.";setTimeout(()=>toast?.remove(),7000);}
-async function startFriendRequestNotifications(){if(!currentUser)return;await refreshFriendBadge();if(friendRequestChannel){await supabaseClient.removeChannel(friendRequestChannel);friendRequestChannel=null;}friendRequestChannel=supabaseClient.channel("friend-requests-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"friend_requests",filter:"addressee_id=eq."+currentUser.id},payload=>{if(payload.new?.status==="pending"){updateFriendBadge(friendPendingCount+1);showFriendRequestNotification();if(document.getElementById("friendsOverlay").style.display==="flex")loadFriendCenter();}}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"friend_requests",filter:"addressee_id=eq."+currentUser.id},()=>{refreshFriendBadge();if(document.getElementById("friendsOverlay").style.display==="flex")loadFriendCenter();}).subscribe();}
+async function startFriendRequestNotifications(){if(!currentUser)return;await refreshFriendBadge();if(friendRequestChannel){await supabaseClient.removeChannel(friendRequestChannel);friendRequestChannel=null;}friendRequestChannel=supabaseClient.channel("friend-requests-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"friend_requests",filter:"addressee_id=eq."+currentUser.id},payload=>{if(payload.new?.status==="pending"){updateFriendBadge(friendPendingCount+1);showFriendRequestNotification();if(document.getElementById("friendsOverlay").style.display==="flex")loadFriendCenter();}}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"friend_requests",filter:"addressee_id=eq."+currentUser.id},()=>{refreshFriendBadge();if(document.getElementById("friendsOverlay").style.display==="flex")loadFriendCenter();}).subscribe(status=>{console.info("IM-AFRICA demandes d’amis Realtime :",status);if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.error("Notifications demandes d’amis :",status)});}
 function showCommentToast(authorName,postId,content){
  const old=document.getElementById("commentToast");if(old)old.remove();
  const toast=document.createElement("button");toast.id="commentToast";toast.type="button";
@@ -421,7 +472,7 @@ async function startLikeNotifications(){
    const liker=profile?.full_name||"Un membre IM-AFRICA";
    likeUnreadCount++;renderNotificationBadge();showLikeToast(liker,post.id);
    if("Notification" in window&&Notification.permission==="granted"&&document.hidden){try{const n=new Notification("Nouveau J’aime — IM-AFRICA",{body:liker+" aime votre publication.",tag:"im-africa-like-"+like.id});n.onclick=()=>{window.focus();document.getElementById("likeToast")?.click();n.close()};}catch(e){console.warn("Notification J’aime :",e)}}
-  }).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notifications des J’aime :",status)});
+  }).subscribe(status=>{console.info("IM-AFRICA J’aime Realtime :",status);if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.error("Notifications des J’aime :",status)});
 }
 async function startCommentNotifications(){
  if(!currentUser)return;
@@ -435,7 +486,40 @@ async function startCommentNotifications(){
    const commenter=profile?.full_name||"Un membre IM-AFRICA";
    commentUnreadCount++;renderNotificationBadge();showCommentToast(commenter,post.id,comment.content);
    if("Notification" in window&&Notification.permission==="granted"&&document.hidden){try{const n=new Notification("Nouveau commentaire — IM-AFRICA",{body:commenter+" a commenté votre publication.",tag:"im-africa-comment-"+comment.id});n.onclick=()=>{window.focus();document.getElementById("commentToast")?.click();n.close()}}catch(e){console.warn("Notification commentaire :",e)}}
-  }).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notifications des commentaires :",status)});
+  }).subscribe(status=>{console.info("IM-AFRICA commentaires Realtime :",status);if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.error("Notifications des commentaires :",status)});
+}
+async function showExtraNotification(kind,actor,description,targetId){
+ const id='extraNotifToast';document.getElementById(id)?.remove();
+ const toast=document.createElement('button');toast.id=id;toast.type='button';
+ toast.style.cssText='position:fixed;top:78px;right:16px;z-index:5000;max-width:min(340px,calc(100vw - 32px));text-align:left;background:#fff;border:0;border-left:5px solid #d94b61;padding:14px 16px;border-radius:12px;box-shadow:0 6px 28px #0003;color:#333;cursor:pointer;font:14px Arial,sans-serif';
+ const title=document.createElement('strong');title.textContent=kind;
+ const detail=document.createElement('div');detail.style.cssText='margin-top:6px;color:#666;line-height:1.4';detail.textContent=(actor||'Un membre IM-AFRICA')+' '+description;
+ toast.append(title,detail);toast.onclick=()=>{if(kind.includes('story'))storyUnreadCount=Math.max(0,storyUnreadCount-1);else repostUnreadCount=Math.max(0,repostUnreadCount-1);renderNotificationBadge();toast.remove();if(targetId){const el=document.getElementById('post-'+targetId);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid #d6ad55';setTimeout(()=>el.style.outline='',2500)}else window.location.href=window.location.pathname+'?publication='+encodeURIComponent(targetId)}};
+ document.body.append(toast);setTimeout(()=>toast.remove(),9000);
+}
+async function startStoryReactionNotifications(){
+ if(!currentUser)return;
+ if(storyReactionNotificationChannel)await supabaseClient.removeChannel(storyReactionNotificationChannel);
+ storyReactionNotificationChannel=supabaseClient.channel('story-reaction-notifications-'+currentUser.id)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'story_reactions'},async payload=>{
+  const reaction=payload.new;if(!reaction||reaction.user_id===currentUser.id)return;
+  const {data:story,error}=await supabaseClient.from('stories').select('id,user_id').eq('id',reaction.story_id).maybeSingle();
+  if(error||!story||story.user_id!==currentUser.id)return;
+  const {data:profile}=await supabaseClient.from('profiles').select('full_name').eq('id',reaction.user_id).maybeSingle();
+  storyUnreadCount++;renderNotificationBadge();await showExtraNotification('❤️ Réaction à votre story',profile?.full_name||'Un membre IM-AFRICA','a réagi à votre story.',null);
+ }).subscribe(status=>{console.info('IM-AFRICA stories Realtime :',status);if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Notifications stories :',status)});
+}
+async function startRepostNotifications(){
+ if(!currentUser)return;
+ if(repostNotificationChannel)await supabaseClient.removeChannel(repostNotificationChannel);
+ repostNotificationChannel=supabaseClient.channel('repost-notifications-'+currentUser.id)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'posts'},async payload=>{
+  const repost=payload.new;if(!repost||repost.author_id===currentUser.id||!repost.repost_of)return;
+  const {data:original,error}=await supabaseClient.from('posts').select('id,author_id').eq('id',repost.repost_of).maybeSingle();
+  if(error||!original||original.author_id!==currentUser.id)return;
+  const {data:profile}=await supabaseClient.from('profiles').select('full_name').eq('id',repost.author_id).maybeSingle();
+  repostUnreadCount++;renderNotificationBadge();await showExtraNotification('🔁 Votre publication a été repostée',profile?.full_name||repost.author_name||'Un membre IM-AFRICA','a reposté votre publication.',original.id);
+ }).subscribe(status=>{console.info('IM-AFRICA repost Realtime :',status);if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Notifications repost :',status)});
 }
 async function openFriendNotifications(){if(!currentUser){openAuth();return;}openFriends();await refreshFriendBadge();if("Notification" in window && Notification.permission==="default"){const permission=await Notification.requestPermission();if(permission==="granted")alert("Les notifications de demandes d’amis sont activées.");}}
 function openFriends(){if(!currentUser){openAuth();return}document.getElementById('friendsOverlay').style.display='flex';document.getElementById('friendSearch').value='';document.getElementById('friendSearchResults').textContent='Recherchez des membres d’IM-AFRICA.';loadFriendCenter()}
