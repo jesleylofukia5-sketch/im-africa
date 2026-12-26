@@ -153,12 +153,23 @@ async function loadConversations(){
  });if(!list.children.length)list.innerHTML='<div class="msg-hint">Aucune conversation disponible.</div>'
 }
 async function getAcceptedFriends(){
- const {data:req,error}=await supabaseClient.from("friend_requests").select("requester_id,addressee_id").eq("status","accepted").or("requester_id.eq."+currentUser.id+",addressee_id.eq."+currentUser.id);
- if(error)throw error;const ids=[...new Set((req||[]).map(r=>r.requester_id===currentUser.id?r.addressee_id:r.requester_id))];
- if(!ids.length)return [];const {data:people,error:e}=await supabaseClient.from("profiles").select("id,full_name,avatar_url").in("id",ids);if(e)throw e;return people||[];
+ // Reprendre exactement la même lecture que « Ma liste d'amis » :
+ // charger les demandes liées au compte, puis filtrer les relations acceptées.
+ const {data:req,error}=await supabaseClient.from("friend_requests")
+  .select("requester_id,addressee_id,status")
+  .or("requester_id.eq."+currentUser.id+",addressee_id.eq."+currentUser.id);
+ if(error)throw error;
+ const ids=[...new Set((req||[]).filter(r=>r.status==="accepted")
+  .map(r=>r.requester_id===currentUser.id?r.addressee_id:r.requester_id)
+  .filter(Boolean).filter(id=>id!==currentUser.id))];
+ if(!ids.length)return [];
+ const {data:people,error:e}=await supabaseClient.from("profiles")
+  .select("id,full_name,avatar_url").in("id",ids);
+ if(e)throw e;
+ return people||[];
 }
 async function chooseFriends(exclude=[]){
- const friends=await getAcceptedFriends();const available=friends.filter(f=>!exclude.includes(f.id));if(!available.length){alert("Aucun ami disponible à ajouter.");return []}
+ const friends=await getAcceptedFriends();const available=friends.filter(f=>!exclude.includes(f.id));if(!available.length){alert(exclude.length?"Tous vos amis sont déjà membres de ce groupe.":"Aucun ami accepté trouvé. Vérifiez votre liste d’amis.");return []}
  const lines=available.map((f,i)=>(i+1)+". "+(f.full_name||"Membre")).join("\n");const answer=prompt("Choisissez les amis à ajouter en indiquant leurs numéros séparés par des virgules :\n\n"+lines);
  if(answer===null)return [];const indexes=[...new Set(answer.split(",").map(x=>parseInt(x.trim(),10)-1).filter(i=>Number.isInteger(i)&&i>=0&&i<available.length))];return indexes.map(i=>available[i]);
 }
