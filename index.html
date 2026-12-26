@@ -182,13 +182,29 @@ async function reactToStory(emoji){
  const st=activeStories[storyIndex];
  if(!currentUser){alert('Connectez-vous pour réagir à une story.');openAuth();return}
  if(!st||st.user_id===currentUser.id){alert('Vous ne pouvez pas réagir à votre propre story.');return}
+ const b=document.getElementById('storyViewerViews');
+ const previous=b.textContent;
+ b.textContent='Envoi de la réaction…';
  try{
-  const {error:delError}=await supabaseClient.from('story_reactions').delete().eq('story_id',st.id).eq('user_id',currentUser.id);
-  if(delError)throw delError;
-  const {error}=await supabaseClient.from('story_reactions').insert([{story_id:st.id,user_id:currentUser.id,reaction:emoji}]);
-  if(error)throw error;
-  const b=document.getElementById('storyViewerViews');b.textContent=(b.textContent?b.textContent+' · ':'')+'Votre réaction : '+emoji;
- }catch(e){console.error('Réaction story:',e);alert('Réaction impossible : '+(e.message||e))}
+  // Remplacer l'éventuelle réaction précédente de ce membre sur cette story.
+  const {error:delError}=await supabaseClient.from('story_reactions')
+   .delete().eq('story_id',st.id).eq('user_id',currentUser.id);
+  if(delError)throw new Error('Suppression de l’ancienne réaction : '+delError.message);
+
+  // Demander à Supabase de renvoyer la ligne créée pour confirmer l'enregistrement.
+  const {data:created,error}=await supabaseClient.from('story_reactions')
+   .insert({story_id:st.id,user_id:currentUser.id,reaction:emoji})
+   .select('id,story_id,user_id,reaction,created_at').single();
+  if(error)throw new Error('Enregistrement Supabase : '+error.message+' ('+(error.code||'sans code')+')');
+  if(!created)throw new Error('Supabase n’a pas confirmé l’enregistrement.');
+
+  b.textContent='Votre réaction '+emoji+' a été enregistrée.';
+  console.info('Réaction story enregistrée:',created);
+ }catch(e){
+  console.error('Réaction story — échec:',e);
+  b.textContent=previous;
+  alert('La réaction n’a pas été enregistrée. Détail : '+(e.message||String(e)));
+ }
 }
 async function replyToStory(){
  const st=activeStories[storyIndex];
