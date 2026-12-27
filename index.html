@@ -51,6 +51,27 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
  .msg-compose #sendMessageButton{display:block;flex:0 0 auto;min-height:42px;white-space:nowrap;padding:0 10px;}
  .msg-compose .attach-btn{flex:0 0 36px;width:36px;height:36px;}
 }
+
+/* Correctif robuste Messenger Android : plein écran et composeur toujours visible */
+.msg-overlay{overscroll-behavior:none;}
+.msg-panel,.msg-chat{min-height:0;}
+.msg-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;}
+.msg-chat-body{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.msg-compose{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;min-height:64px;visibility:visible!important;opacity:1!important;background:#fff!important;}
+@media(max-width:800px){
+ .msg-overlay{padding:0!important;align-items:stretch!important;justify-content:flex-start!important;height:var(--messenger-vh,100dvh)!important;}
+ .msg-panel{width:100%!important;height:var(--messenger-vh,100dvh)!important;max-height:var(--messenger-vh,100dvh)!important;min-height:0!important;border-radius:0!important;grid-template-columns:76px minmax(0,1fr)!important;overflow:hidden!important;}
+ .msg-sidebar{min-height:0;overflow:hidden;}
+ .msg-chat{height:100%!important;min-height:0!important;grid-template-rows:auto minmax(0,1fr) auto!important;overflow:hidden!important;}
+ .msg-chat-head{min-height:48px;padding:9px!important;}
+ .msg-chat-body{min-height:0!important;padding:9px!important;}
+ .msg-compose{width:100%!important;min-width:0!important;flex-wrap:nowrap!important;gap:4px!important;padding:7px 6px max(7px,env(safe-area-inset-bottom))!important;min-height:58px!important;}
+ .msg-compose .attach-btn{width:34px!important;height:36px!important;flex:0 0 34px!important;padding:0!important;font-size:16px!important;}
+ .msg-compose .msg-file-name{display:none!important;}
+ .msg-compose input#messageInput{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;font-size:16px!important;padding:10px 9px!important;}
+ .msg-compose #sendMessageButton{display:block!important;visibility:visible!important;flex:0 0 auto!important;min-height:40px!important;padding:0 9px!important;font-size:12px!important;white-space:nowrap!important;}
+}
+
 </style>
 </head><body>
 <header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
@@ -653,6 +674,20 @@ async function sendFriendRequest(id){if(!currentUser)return;const {data:existing
 async function respondFriend(id,status){const {error}=await supabaseClient.from('friend_requests').update({status}).eq('id',id).eq('addressee_id',currentUser.id);if(error){alert('Impossible de répondre : '+error.message);return}await loadFriendCenter()}
 async function deleteFriendRequest(id){const {error}=await supabaseClient.from('friend_requests').delete().eq('id',id);if(error){alert(error.message);return}await loadFriendCenter()}
 async function removeFriend(id){if(!confirm('Retirer cette personne de vos amis ?'))return;const {error}=await supabaseClient.from('friend_requests').delete().eq('status','accepted').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+currentUser.id+')');if(error){alert('Suppression impossible : '+error.message);return}await loadFriendCenter()}
+
+
+// Synchronise la hauteur de Messenger avec la fenêtre réellement visible sur Android (clavier inclus).
+(function(){
+ const updateMessengerViewport=()=>{
+  const vv=window.visualViewport;
+  const h=vv?vv.height:window.innerHeight;
+  if(h>0)document.documentElement.style.setProperty('--messenger-vh',Math.round(h)+'px');
+ };
+ updateMessengerViewport();
+ window.addEventListener('resize',updateMessengerViewport,{passive:true});
+ window.addEventListener('orientationchange',()=>setTimeout(updateMessengerViewport,250),{passive:true});
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',updateMessengerViewport,{passive:true});window.visualViewport.addEventListener('scroll',updateMessengerViewport,{passive:true});}
+})();
 
 checkSession();
 </script></body></html>
