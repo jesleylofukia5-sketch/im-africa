@@ -268,7 +268,7 @@ document.getElementById("messageForm").addEventListener("submit",async e=>{e.pre
 
 
 // Appels audio/vidéo WebRTC — signalisation via Supabase call_sessions/call_signals.
-let callPeer=null,callMedia=null,callId=null,callRole=null,callSignalChannel=null,callInboxChannel=null,callStatusChannel=null,callPartnerName='Membre',callKind='audio',callEnded=false,callPendingCandidates=[],callPendingOffer=null,callProcessedSignals=new Set(),callSignalPoll=null,callTimeout=null,incomingTimeout=null;
+let callPeer=null,callMedia=null,callId=null,callRole=null,callSignalChannel=null,callInboxChannel=null,callStatusChannel=null,callPartnerName='Membre',callKind='audio',callEnded=false,callPendingCandidates=[],callPendingOffer=null,callProcessedSignals=new Set(),callSignalPoll=null,callTimeout=null,incomingTimeout=null,callSignalQueue=Promise.resolve();
 // Configuration TURN Metered (clé limitée au credential IM-AFRICA-VIDEO-NEW).
 const METERED_TURN_API_KEY='5f9b0b72ee3ea3c57c422fec7131828d7483';
 let rtcConfigPromise=null;
@@ -323,35 +323,58 @@ async function loadMissedCallSignals(activeId){
  if(error){console.warn('Lecture des signaux d’appel:',error.message);return}
  for(const sig of data||[])await processCallSignal(sig);
 }
-async function processCallSignal(sig){
+function queueCallSignal(sig){
+ // Sérialise les signaux : une offre et ses candidats ICE ne doivent pas
+ // modifier la PeerConnection simultanément (Realtime + polling).
+ callSignalQueue=callSignalQueue.then(()=>processCallSignalNow(sig)).catch(e=>{
+  console.error('File de signalisation appel:',e);
+  const status=document.getElementById('callStatus');
+  if(status)status.textContent='Erreur de signalisation : '+(e.message||'connexion');
+ });
+ return callSignalQueue;
+}
+async function flushPendingCallCandidates(){
+ if(!callPeer?.remoteDescription||!callPendingCandidates.length)return;
+ const pending=callPendingCandidates.splice(0);
+ for(const candidate of pending){
+  try{await callPeer.addIceCandidate(new RTCIceCandidate(candidate));}
+  catch(e){console.warn('Candidat ICE ignoré:',e.message||e);}
+ }
+}
+async function processCallSignalNow(sig){
  if(!sig||sig.sender_id===currentUser?.id||!callId||sig.call_id!==callId)return;
  const key=String(sig.id||[sig.signal_type,sig.sender_id,sig.created_at].join(':'));
  if(callProcessedSignals.has(key))return;
+ if(sig.signal_type==='offer'&&callRole==='callee'){
+  if(!callPeer){callPendingOffer=sig;return;}
+  if(!callPeer.remoteDescription){await callPeer.setRemoteDescription(new RTCSessionDescription(sig.payload));}
+  await flushPendingCallCandidates();
+  const answer=await callPeer.createAnswer();
+  await callPeer.setLocalDescription(answer);
+  await sendCallSignal('answer',callPeer.localDescription.toJSON?callPeer.localDescription.toJSON():callPeer.localDescription);
+  callUi('Appel avec '+callPartnerName,'Connexion audio/vidéo en cours…',false,true);
+ }else if(sig.signal_type==='answer'&&callRole==='caller'&&callPeer){
+  if(!callPeer.remoteDescription){await callPeer.setRemoteDescription(new RTCSessionDescription(sig.payload));}
+  await flushPendingCallCandidates();
+  document.getElementById('callStatus').textContent='Connexion audio/vidéo en cours…';
+ }else if(sig.signal_type==='candidate'){
+  if(callPeer?.remoteDescription){
+   try{await callPeer.addIceCandidate(new RTCIceCandidate(sig.payload));}
+   catch(e){console.warn('Candidat ICE ignoré:',e.message||e);}
+  }else callPendingCandidates.push(sig.payload);
+ }else if(sig.signal_type==='hangup'){
+  await cleanupCall('L’autre personne a terminé l’appel.');
+ }
  callProcessedSignals.add(key);
- try{
-  if(sig.signal_type==='offer'&&callRole==='callee'){
-   if(!callPeer){callPendingOffer=sig.payload;return;}
-   if(!callPeer.remoteDescription){await callPeer.setRemoteDescription(new RTCSessionDescription(sig.payload));}
-   const answer=await callPeer.createAnswer();await callPeer.setLocalDescription(answer);await sendCallSignal('answer',answer);
-   for(const c of callPendingCandidates){await callPeer.addIceCandidate(new RTCIceCandidate(c))}callPendingCandidates=[];
-   callUi('Appel avec '+callPartnerName,'Connexion en cours…',false,true);
-  }else if(sig.signal_type==='answer'&&callRole==='caller'&&callPeer){
-   if(!callPeer.remoteDescription)await callPeer.setRemoteDescription(new RTCSessionDescription(sig.payload));
-   for(const c of callPendingCandidates){await callPeer.addIceCandidate(new RTCIceCandidate(c))}callPendingCandidates=[];
-   document.getElementById('callStatus').textContent='Connexion audio/vidéo en cours…';
-  }else if(sig.signal_type==='candidate'){
-   if(callPeer?.remoteDescription)await callPeer.addIceCandidate(new RTCIceCandidate(sig.payload));
-   else callPendingCandidates.push(sig.payload);
-  }else if(sig.signal_type==='hangup'){await cleanupCall('L’autre personne a terminé l’appel.');}
- }catch(e){console.error('Traitement signal appel:',e);document.getElementById('callStatus').textContent='Erreur de connexion : '+(e.message||'signalisation');}
 }
+async function processCallSignal(sig){return queueCallSignal(sig)}
 async function sendCallSignal(type,payload){const {error}=await supabaseClient.from('call_signals').insert([{call_id:callId,sender_id:currentUser.id,signal_type:type,payload}]);if(error)throw error}
 async function preparePeer(){if(callPeer)return;const config=await getRtcConfig();callPeer=new RTCPeerConnection(config);callPeer.onicecandidate=e=>{if(e.candidate&&callId)sendCallSignal('candidate',e.candidate.toJSON()).catch(console.error)};callPeer.ontrack=e=>{const stream=e.streams?.[0]||new MediaStream([e.track]);if(callKind==='audio'){const a=document.getElementById('remoteAudio');if(a.srcObject!==stream)a.srcObject=stream;a.play?.().catch(err=>console.warn('Lecture audio distante:',err));}else{const v=document.getElementById('remoteVideo');if(v.srcObject!==stream)v.srcObject=stream;v.play?.().catch(err=>console.warn('Lecture vidéo distante:',err));}};callPeer.onconnectionstatechange=()=>{if(!callPeer)return;const state=callPeer.connectionState;if(state==='connected')document.getElementById('callStatus').textContent='Communication établie';else if(['failed','disconnected'].includes(state))document.getElementById('callStatus').textContent='Connexion interrompue. Vérifiez votre réseau ou réessayez.'};callPeer.oniceconnectionstatechange=()=>{if(callPeer&&callPeer.iceConnectionState==='failed')document.getElementById('callStatus').textContent='Connexion réseau impossible. Un relais TURN peut être nécessaire.'};const audioConstraints={echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1};callMedia=await navigator.mediaDevices.getUserMedia({audio:audioConstraints,video:callKind==='video'});callMedia.getTracks().forEach(t=>callPeer.addTrack(t,callMedia));const local=document.getElementById('localVideo');local.srcObject=callMedia;local.play?.().catch(()=>{});const remoteAudio=document.getElementById('remoteAudio');remoteAudio.muted=false;remoteAudio.volume=1;}
 async function startCall(kind){if(!currentUser){alert('Connectez-vous pour passer un appel.');openAuth();return}if(!activeConversationId){alert('Ouvrez d’abord une conversation avec la personne à appeler.');return}if(callId){alert('Un appel est déjà en cours.');return}if(!navigator.mediaDevices?.getUserMedia){alert('Les appels nécessitent un navigateur compatible et une connexion HTTPS.');return}callKind=kind;callRole='caller';callEnded=false;callPendingOffer=null;callPendingCandidates=[];callProcessedSignals.clear();callPartnerName=document.getElementById('chatTitle').textContent||'Membre';try{const {data:members,error:mErr}=await supabaseClient.from('conversation_members').select('user_id').eq('conversation_id',activeConversationId);if(mErr)throw mErr;const other=(members||[]).find(m=>m.user_id!==currentUser.id);if(!other)throw new Error('Impossible de trouver le destinataire.');const {data:c,error}=await supabaseClient.from('call_sessions').insert([{caller_id:currentUser.id,callee_id:other.user_id,call_type:kind,status:'ringing'}]).select('id').single();if(error)throw error;callId=c.id;await subscribeCallSignals();startCallStatusListener();callUi('Appel vers '+callPartnerName,'Appel en cours — attente de réponse (30 s)...',false,true);clearTimeout(callTimeout);callTimeout=setTimeout(async()=>{if(callId===c.id&&callRole==='caller'){const {data:latest}=await supabaseClient.from('call_sessions').select('status').eq('id',c.id).maybeSingle();if(latest?.status==='ringing'){await supabaseClient.from('call_sessions').update({status:'missed'}).eq('id',c.id).eq('status','ringing');await cleanupCall('Appel manqué.');loadCallHistory()}}},30000);await preparePeer();const offer=await callPeer.createOffer();await callPeer.setLocalDescription(offer);await sendCallSignal('offer',offer)}catch(e){alert('Impossible de démarrer l’appel : '+(e.message||e));await cleanupCall('Appel non démarré.')}}
-async function answerCall(){if(!callId)return;stopIncomingCallTone();try{clearTimeout(incomingTimeout);await supabaseClient.from('call_sessions').update({status:'accepted'}).eq('id',callId).eq('status','ringing');clearTimeout(callTimeout);await preparePeer();document.getElementById('callStatus').textContent='Connexion en cours...';document.getElementById('incomingButtons').style.display='none';document.getElementById('activeButtons').style.display='flex';if(callPendingOffer){const offer=callPendingOffer;callPendingOffer=null;await processCallSignal({id:'pending-offer-'+callId,call_id:callId,sender_id:'remote',signal_type:'offer',payload:offer})}else await loadMissedCallSignals(callId)}catch(e){alert('Impossible de répondre : '+e.message);await cleanupCall('Erreur de connexion.')}}
+async function answerCall(){if(!callId)return;stopIncomingCallTone();try{clearTimeout(incomingTimeout);await supabaseClient.from('call_sessions').update({status:'accepted'}).eq('id',callId).eq('status','ringing');clearTimeout(callTimeout);await preparePeer();document.getElementById('callStatus').textContent='Connexion en cours...';document.getElementById('incomingButtons').style.display='none';document.getElementById('activeButtons').style.display='flex';if(callPendingOffer){const offer=callPendingOffer;callPendingOffer=null;await processCallSignal(offer)}await loadMissedCallSignals(callId)}catch(e){alert('Impossible de répondre : '+e.message);await cleanupCall('Erreur de connexion.')}}
 async function declineCall(){stopIncomingCallTone();clearTimeout(incomingTimeout);clearTimeout(callTimeout);if(callId)await supabaseClient.from('call_sessions').update({status:'rejected'}).eq('id',callId).eq('status','ringing');loadCallHistory();if(callSignalChannel){await supabaseClient.removeChannel(callSignalChannel);callSignalChannel=null}await cleanupCall('Appel refusé.')}
 async function endCall(){clearTimeout(callTimeout);clearTimeout(incomingTimeout);if(callId){try{await sendCallSignal('hangup',{});await supabaseClient.from('call_sessions').update({status:'ended'}).eq('id',callId)}catch(e){console.warn(e)}}await cleanupCall('Appel terminé.');loadCallHistory()}
-async function cleanupCall(message){stopIncomingCallTone();clearInterval(callSignalPoll);callSignalPoll=null;clearTimeout(callTimeout);clearTimeout(incomingTimeout);callEnded=true;if(callMedia){callMedia.getTracks().forEach(t=>t.stop());callMedia=null}if(callPeer){callPeer.close();callPeer=null}if(callSignalChannel){await supabaseClient.removeChannel(callSignalChannel);callSignalChannel=null}document.getElementById('localVideo').srcObject=null;document.getElementById('remoteVideo').srcObject=null;document.getElementById('remoteAudio').srcObject=null;document.getElementById('remoteAudio').muted=false;document.getElementById('remoteAudio').volume=1;document.getElementById('speakerToggle').textContent='🔊 Haut-parleur';document.getElementById('callOverlay').style.display='none';document.getElementById('callStatus').textContent=message||'';callId=null;callRole=null;callPendingCandidates=[];callPendingOffer=null;callProcessedSignals.clear()}
+async function cleanupCall(message){stopIncomingCallTone();clearInterval(callSignalPoll);callSignalPoll=null;clearTimeout(callTimeout);clearTimeout(incomingTimeout);callEnded=true;if(callMedia){callMedia.getTracks().forEach(t=>t.stop());callMedia=null}if(callPeer){callPeer.close();callPeer=null}if(callSignalChannel){await supabaseClient.removeChannel(callSignalChannel);callSignalChannel=null}document.getElementById('localVideo').srcObject=null;document.getElementById('remoteVideo').srcObject=null;document.getElementById('remoteAudio').srcObject=null;document.getElementById('remoteAudio').muted=false;document.getElementById('remoteAudio').volume=1;document.getElementById('speakerToggle').textContent='🔊 Haut-parleur';document.getElementById('callOverlay').style.display='none';document.getElementById('callStatus').textContent=message||'';callId=null;callRole=null;callPendingCandidates=[];callPendingOffer=null;callProcessedSignals.clear();callSignalQueue=Promise.resolve()}
 function toggleCallMute(){if(!callMedia)return;const track=callMedia.getAudioTracks()[0];if(track){track.enabled=!track.enabled;document.querySelector('#activeButtons button[onclick="toggleCallMute()"]').textContent=track.enabled?'🎙️ Micro':'🔇 Micro coupé'}}
 function toggleCallSpeaker(){const a=document.getElementById('remoteAudio');const v=document.getElementById('remoteVideo');const media=callKind==='audio'?a:v;media.muted=!media.muted;document.getElementById('speakerToggle').textContent=media.muted?'🔇 Son coupé':'🔊 Haut-parleur';}
 function toggleCallCamera(){if(!callMedia)return;const track=callMedia.getVideoTracks()[0];if(track){track.enabled=!track.enabled;document.getElementById('cameraToggle').textContent=track.enabled?'📷 Caméra':'🚫 Caméra coupée'}}
