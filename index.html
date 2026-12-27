@@ -346,6 +346,9 @@ async function processCallSignalNow(sig){
  const key=String(sig.id||[sig.signal_type,sig.sender_id,sig.created_at].join(':'));
  if(callProcessedSignals.has(key))return;
  if(sig.signal_type==='offer'&&callRole==='callee'){
+  // L'offre peut arriver avant que le destinataire accepte l'appel et crée
+  // sa RTCPeerConnection. La conserver SANS la marquer comme traitée :
+  // answerCall() devra la retraiter après preparePeer().
   if(!callPeer){callPendingOffer=sig;return;}
   if(!callPeer.remoteDescription){await callPeer.setRemoteDescription(new RTCSessionDescription(sig.payload));}
   await flushPendingCallCandidates();
