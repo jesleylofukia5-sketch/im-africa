@@ -1,0 +1,14 @@
+IM-AFRICA — préparation Android (PWA)
+
+Fichiers : index.html (version préparée), manifest.webmanifest, service-worker.js et icônes.
+
+Installation sur GitHub Pages :
+1. Ouvrir le dépôt GitHub im-africa.
+2. Remplacer index.html par celui de ce dossier.
+3. Ajouter manifest.webmanifest à la racine du dépôt.
+4. Ajouter service-worker.js à la racine du dépôt.
+5. Ajouter le dossier icons avec les trois PNG.
+6. Faire Commit changes et attendre le déploiement GitHub Pages.
+7. Sur Android, ouvrir https://jesleylofukia5-sketch.github.io/im-africa/ dans Chrome, puis menu ⋮ > Installer l'application (ou Ajouter à l'écran d'accueil).
+
+Important : ceci prépare une PWA installable, ce n'est pas encore un APK publié sur Play Store. Le cache hors ligne conserve seulement l'interface; la connexion, les messages, les appels, les médias et les données Supabase nécessitent Internet. Les appels et notifications doivent être testés sur Android réel.
