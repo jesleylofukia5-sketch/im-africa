@@ -80,7 +80,7 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 
 </style>
 </head><body>
-<header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
+<header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()" style="position:relative">💬<span id="messageNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
 <div class="container"><aside class="sidebar"><div class="menu"><div class="menu-item active">🏠 Accueil</div><div class="menu-item" onclick="openFriends()">👥 Amis</div><div class="menu-item">👨‍👩‍👧 Groupes</div><div class="menu-item">📄 Pages</div><div class="menu-item">▶️ Vidéos</div><div class="menu-item">🛍️ Marketplace</div><div class="menu-item" onclick="openMessenger()">💬 Messenger</div><div class="menu-item">🔔 Notifications</div><div class="menu-item">📅 Événements</div><div class="menu-item">⚙️ Paramètres</div></div><div class="premium"><h3>👑 IM'AFRICA</h3><h2>Premium</h2><p>Une nouvelle expérience sociale.</p><button>Découvrir</button></div></aside>
 <main><div class="stories" id="stories"><button class="story story-create" type="button" onclick="openStoryCreator()"><span><b>＋</b>Créer une story</span></button></div>
 <div class="composer"><h3>Quoi de neuf ?</h3><br><textarea id="postInput" placeholder="Partagez quelque chose avec le monde..."></textarea><div class="composer-actions"><button class="action-btn" type="button" onclick="chooseMedia('image/*')">📷 Photo</button><button class="action-btn" type="button" onclick="chooseMedia('video/mp4,video/webm,video/quicktime')">🎥 Vidéo</button><button class="publish" type="button" onclick="publishPost()">Publier</button></div><input id="mediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onchange="previewMedia(event)"><div id="mediaPreview" style="margin-top:10px"></div><small style="display:block;margin-top:10px;color:#888">Photos et vidéos : formats image courants et MP4/WebM/MOV, taille maximale conseillée 50 MB.</small></div>
@@ -159,7 +159,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
  setTimeout(()=>{
   if(session?.user){
    if(currentUser?.id!==session.user.id)return;
-   ensureCallListener();loadStories();startAllNotificationListeners();
+   ensureCallListener();loadStories();startInboxNotifications();startAllNotificationListeners();
   }else{
    stopNotificationListeners();
    if(callInboxChannel){supabaseClient.removeChannel(callInboxChannel);callInboxChannel=null;}
@@ -222,23 +222,50 @@ function playIncomingCallTone(){
  }catch(e){console.warn("Sonnerie d’appel :",e)}
 }
 function stopIncomingCallTone(){if(callToneTimer){clearInterval(callToneTimer);callToneTimer=null}if(notificationAudioContext){notificationAudioContext.close().catch(()=>{});notificationAudioContext=null}}
+function renderMessageBadge(){
+ const badge=document.getElementById("messageNotifBadge");if(!badge)return;
+ const total=Object.values(unreadCounts).reduce((sum,value)=>sum+(Number(value)||0),0);
+ badge.textContent=total>99?"99+":String(total);badge.style.display=total>0?"inline-block":"none";
+}
+async function refreshUnreadMessageCounts(){
+ if(!currentUser)return;
+ const {data:members,error}=await supabaseClient.from("conversation_members").select("conversation_id,last_read_at").eq("user_id",currentUser.id);
+ if(error){console.warn("Compteur des messages non lus :",error.message);return;}
+ const next={};
+ for(const member of members||[]){
+  let query=supabaseClient.from("messages").select("id",{count:"exact",head:true}).eq("conversation_id",member.conversation_id).neq("sender_id",currentUser.id);
+  if(member.last_read_at)query=query.gt("created_at",member.last_read_at);
+  const {count,error:countError}=await query;
+  if(countError)console.warn("Lecture du compteur messages :",countError.message);
+  else if(count>0)next[member.conversation_id]=count;
+ }
+ unreadCounts=next;renderMessageBadge();
+}
 async function startInboxNotifications(){
- if(!currentUser||inboxChannel)return;
- inboxChannel=supabaseClient.channel("inbox-"+currentUser.id)
+ if(!currentUser)return;
+ await refreshUnreadMessageCounts();
+ if(inboxChannel)return;
+ const uid=currentUser.id;
+ inboxChannel=supabaseClient.channel("inbox-"+uid)
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},async payload=>{
-  const msg=payload.new;if(!msg||msg.sender_id===currentUser.id)return;
-  const {data:member}=await supabaseClient.from("conversation_members").select("conversation_id").eq("conversation_id",msg.conversation_id).eq("user_id",currentUser.id).maybeSingle();
+  const msg=payload.new;if(!msg||msg.sender_id===uid)return;
+  const {data:member}=await supabaseClient.from("conversation_members").select("conversation_id").eq("conversation_id",msg.conversation_id).eq("user_id",uid).maybeSingle();
   if(!member)return;
   const {data:senderProfile}=await supabaseClient.from("profiles").select("full_name").eq("id",msg.sender_id).maybeSingle();
   const senderName=senderProfile?.full_name||"Un membre";
   if(activeConversationId===msg.conversation_id&&!document.hidden){await renderMessage(msg);await markConversationRead(msg.conversation_id);await refreshReadStates()}
-  else{unreadCounts[msg.conversation_id]=(unreadCounts[msg.conversation_id]||0)+1;showMessageNotification(msg.content,senderName);if(document.getElementById("messengerOverlay").style.display==="flex")loadConversations()}
- }).subscribe();
+  else{
+   unreadCounts[msg.conversation_id]=(unreadCounts[msg.conversation_id]||0)+1;renderMessageBadge();
+   const preview=msg.content||(msg.media_path?"Photo, vidéo ou message audio":"Nouveau message");
+   showMessageNotification(preview,senderName);
+   const overlay=document.getElementById("messengerOverlay");if(overlay?.style.display==="flex")loadConversations();
+  }
+ }).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notifications des messages Realtime :",status);});
 }
 async function markConversationRead(id){
  const {error}=await supabaseClient.from("conversation_members").update({last_read_at:new Date().toISOString()}).eq("conversation_id",id).eq("user_id",currentUser.id);
  if(error)console.warn("Lecture non actualisée :",error.message);
- unreadCounts[id]=0;
+ unreadCounts[id]=0;renderMessageBadge();
 }
 
 function adjustMessengerViewport(){const overlay=document.getElementById("messengerOverlay");if(!overlay||overlay.style.display!=="flex"||!window.visualViewport||window.innerWidth>600)return;overlay.style.position="fixed";overlay.style.height=Math.round(window.visualViewport.height)+"px";overlay.style.top=Math.round(window.visualViewport.offsetTop)+"px";overlay.style.bottom="auto";}
@@ -580,6 +607,7 @@ async function startAllNotificationListeners(){
  notificationSetupUserId=uid;
  notificationSetupPromise=(async()=>{
   await Promise.all([
+   startInboxNotifications(),
    startFriendRequestNotifications(),
    startCommentNotifications(),
    startLikeNotifications(),
@@ -592,8 +620,9 @@ async function startAllNotificationListeners(){
  finally{notificationSetupPromise=null;}
 }
 async function stopNotificationListeners(){
- const channels=[friendRequestChannel,commentNotificationChannel,likeNotificationChannel,storyReactionNotificationChannel,repostNotificationChannel];
- friendRequestChannel=null;commentNotificationChannel=null;likeNotificationChannel=null;storyReactionNotificationChannel=null;repostNotificationChannel=null;
+ const channels=[inboxChannel,friendRequestChannel,commentNotificationChannel,likeNotificationChannel,storyReactionNotificationChannel,repostNotificationChannel];
+ inboxChannel=null;friendRequestChannel=null;commentNotificationChannel=null;likeNotificationChannel=null;storyReactionNotificationChannel=null;repostNotificationChannel=null;
+ unreadCounts={};renderMessageBadge();
  notificationSetupUserId=null;notificationSetupPromise=null;
  await Promise.all(channels.filter(Boolean).map(channel=>supabaseClient.removeChannel(channel)));
  friendPendingCount=0;commentUnreadCount=0;likeUnreadCount=0;storyUnreadCount=0;repostUnreadCount=0;
@@ -692,38 +721,4 @@ async function openFriendNotifications(){if(!currentUser){openAuth();return;}ope
 function openFriends(){if(!currentUser){openAuth();return}document.getElementById('friendsOverlay').style.display='flex';document.getElementById('friendSearch').value='';document.getElementById('friendSearchResults').textContent='Recherchez des membres d’IM-AFRICA.';loadFriendCenter()}
 function closeFriends(){document.getElementById('friendsOverlay').style.display='none'}
 function friendRow(name,detail,buttons=[]){const row=document.createElement('div');row.className='friend-row';const label=document.createElement('div');label.className='friend-name';const strong=document.createElement('strong');strong.textContent=name||'Membre';label.append(strong);if(detail){const small=document.createElement('div');small.className='friends-note';small.textContent=detail;label.append(small)}row.append(label);buttons.forEach(b=>{const btn=document.createElement('button');btn.textContent=b.text;btn.onclick=b.action;row.append(btn)});return row}
-async function loadFriendCenter(){if(!currentUser)return;const incoming=document.getElementById('friendIncoming'),outgoing=document.getElementById('friendOutgoing'),list=document.getElementById('friendList');[incoming,outgoing,list].forEach(x=>x.textContent='Chargement...');const {data:req,error}=await supabaseClient.from('friend_requests').select('id,requester_id,addressee_id,status,created_at').or('requester_id.eq.'+currentUser.id+',addressee_id.eq.'+currentUser.id).order('created_at',{ascending:false});if(error){[incoming,outgoing,list].forEach(x=>x.textContent='Erreur : '+error.message);return}const rows=req||[],ids=[...new Set(rows.flatMap(r=>[r.requester_id,r.addressee_id]).filter(id=>id!==currentUser.id))];let profiles=[];if(ids.length){const {data:p,error:pe}=await supabaseClient.from('profiles').select('id,full_name,avatar_url').in('id',ids);if(pe)console.warn(pe.message);profiles=p||[]}const names=new Map(profiles.map(p=>[p.id,p.full_name||'Membre']));incoming.replaceChildren();outgoing.replaceChildren();list.replaceChildren();const received=rows.filter(r=>r.addressee_id===currentUser.id&&r.status==='pending'),sent=rows.filter(r=>r.requester_id===currentUser.id&&r.status==='pending'),accepted=rows.filter(r=>r.status==='accepted');for(const r of received)incoming.append(friendRow(names.get(r.requester_id),'Souhaite devenir votre ami',[{text:'Accepter',action:()=>respondFriend(r.id,'accepted')},{text:'Refuser',action:()=>respondFriend(r.id,'declined')} ]));for(const r of sent)outgoing.append(friendRow(names.get(r.addressee_id),'Demande en attente',[{text:'Annuler',action:()=>deleteFriendRequest(r.id)}]));const friendIds=[...new Set(accepted.map(r=>r.requester_id===currentUser.id?r.addressee_id:r.requester_id))];for(const id of friendIds)list.append(friendRow(names.get(id),'Ami sur IM-AFRICA',[{text:'Retirer',action:()=>removeFriend(id)}]));if(!received.length)incoming.textContent='Aucune demande reçue.';if(!sent.length)outgoing.textContent='Aucune demande envoyée.';if(!friendIds.length)list.textContent='Votre liste d’amis est vide.'}
-async function searchFriendDirectory(){clearTimeout(friendSearchTimer);friendSearchTimer=setTimeout(async()=>{const box=document.getElementById('friendSearchResults'),term=document.getElementById('friendSearch').value.trim();if(term.length<2){box.textContent='Saisissez au moins 2 caractères.';return}box.textContent='Recherche...';const {data,error}=await supabaseClient.from('profiles').select('id,full_name').ilike('full_name','%'+term+'%').neq('id',currentUser.id).limit(15);if(error){box.textContent='Erreur : '+error.message;return}box.replaceChildren();if(!data?.length){box.textContent='Aucun membre trouvé.';return}for(const person of data){const {data:existing}=await supabaseClient.from('friend_requests').select('id,status,requester_id,addressee_id').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+person.id+'),and(requester_id.eq.'+person.id+',addressee_id.eq.'+currentUser.id+')').limit(1);const old=existing?.[0];let btn=null;if(!old)btn={text:'Ajouter en ami',action:()=>sendFriendRequest(person.id)};else if(old.status==='accepted')btn={text:'Déjà ami',action:()=>{}};else if(old.status==='pending'&&old.requester_id===currentUser.id)btn={text:'En attente',action:()=>{}};else if(old.status==='pending')btn={text:'Répondre aux demandes',action:()=>loadFriendCenter()};else btn={text:'Ajouter à nouveau',action:()=>sendFriendRequest(person.id)};box.append(friendRow(person.full_name,'Membre IM-AFRICA',btn?[btn]:[]))}},350)}
-async function sendFriendRequest(id){if(!currentUser)return;const {data:existing,error:checkError}=await supabaseClient.from('friend_requests').select('id,status').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+currentUser.id+')').limit(1);if(checkError){alert('Vérification impossible : '+checkError.message);return}if(existing?.[0]?.status==='pending'||existing?.[0]?.status==='accepted'){alert('Une demande existe déjà ou vous êtes déjà amis.');return}if(existing?.[0]?.status==='declined'){const {error}=await supabaseClient.from('friend_requests').delete().eq('id',existing[0].id);if(error){alert(error.message);return}}const {error}=await supabaseClient.from('friend_requests').insert([{requester_id:currentUser.id,addressee_id:id,status:'pending'}]);if(error){alert('Demande non envoyée : '+error.message);return}alert('Demande d’ami envoyée !');await loadFriendCenter();await searchMembers()}
-async function respondFriend(id,status){const {error}=await supabaseClient.from('friend_requests').update({status}).eq('id',id).eq('addressee_id',currentUser.id);if(error){alert('Impossible de répondre : '+error.message);return}await loadFriendCenter()}
-async function deleteFriendRequest(id){const {error}=await supabaseClient.from('friend_requests').delete().eq('id',id);if(error){alert(error.message);return}await loadFriendCenter()}
-async function removeFriend(id){if(!confirm('Retirer cette personne de vos amis ?'))return;const {error}=await supabaseClient.from('friend_requests').delete().eq('status','accepted').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+currentUser.id+')');if(error){alert('Suppression impossible : '+error.message);return}await loadFriendCenter()}
-
-
-// Synchronise la hauteur de Messenger avec la fenêtre réellement visible sur Android (clavier inclus).
-(function(){
- const updateMessengerViewport=()=>{
-  const vv=window.visualViewport;
-  const h=vv?vv.height:window.innerHeight;
-  if(h>0)document.documentElement.style.setProperty('--messenger-vh',Math.round(h)+'px');
- };
- updateMessengerViewport();
- window.addEventListener('resize',updateMessengerViewport,{passive:true});
- window.addEventListener('orientationchange',()=>setTimeout(updateMessengerViewport,250),{passive:true});
- if(window.visualViewport){window.visualViewport.addEventListener('resize',updateMessengerViewport,{passive:true});window.visualViewport.addEventListener('scroll',updateMessengerViewport,{passive:true});}
-})();
-
-checkSession();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./service-worker.js')
-      .catch(function (error) {
-        console.error('IM-AFRICA : service worker non enregistré', error);
-      });
-  });
-}
-</script>
-
-</body></html>
+async function loadFriendCenter(){if(!currentUser)return;const incoming=document.getElementById('friendIncoming'),outgoing=document.getElementById('friendOutgoing'),list=document.getElementById('friendList');[incoming,outgoing,list].forEach(x=>x.textContent='Chargement...');const {data:req,error}=await supabaseClient.from('friend_requests').select('id,requester_id,addressee_id,status,created_at').or('requester_id.eq.'+currentUser.id+',addressee_id.eq.'+currentUser.id).order('created_at',{ascending:false});if(error){[incoming,outgoing,list].forEach(x=>x.textContent='Erreur : '+error.message);return}const rows=req||[],ids=[...new Set(rows.flatMap(r=>[r.requester_id,r.addressee_id]).filter(id=>id!==currentUser.id))];let profiles=[];if(ids.length){const {data:p,error:pe}=await supabaseClient.from('profiles').select('id,full_name,avatar_url').in('id',ids);if(pe)console.warn(pe.message);profiles=p||[]}const names=new Map(profiles.map(p=>[p.id,p.full_name||'Membre']));incoming.replaceChildren();outgoing.replaceChildren();list.replaceChildren();const received=rows.filter(r=>r.addressee_id===currentUser.id&&r.status==='pending'),sent=rows.filter(r=>r.requester_id===currentUser.id&&r.status==='pending'),accepted=rows.filter(r=>r.status==='accepted');for(const r of received)incoming.append(friendRow(names.get(r.requester_id),'Souhaite devenir votre ami',[{text:'Accepter',action:()=>respondFriend(r.id,'accepted')},{text:'Refuser',action:()=>respondFriend(r.id,'declined')} ]));for(const r of sent)outgoing.append(friendRow(names.get(r.addressee_id),'Demande en attente',[{text:'Annuler',action:()=>deleteFriendRequest(r.id)}]));const friendIds=[...new Set(accepted.map(r=>r.requester_id===currentUser.id?r.addressee_id:r.requester_id))];for(const id of frien
