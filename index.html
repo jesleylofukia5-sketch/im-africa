@@ -256,7 +256,7 @@ async function startInboxNotifications(){
   if(!member)return;
   const {data:senderProfile}=await supabaseClient.from("profiles").select("full_name").eq("id",msg.sender_id).maybeSingle();
   const senderName=senderProfile?.full_name||"Un membre";
-  if(activeConversationId===msg.conversation_id&&!document.hidden){await renderMessage(msg);await markConversationRead(msg.conversation_id);await refreshReadStates()}
+  if(activeConversationId===msg.conversation_id&&!document.hidden){await markConversationRead(msg.conversation_id)}
   else{unreadCounts[msg.conversation_id]=(unreadCounts[msg.conversation_id]||0)+1;showMessageNotification(msg.content,senderName);if(document.getElementById("messengerOverlay").style.display==="flex")loadConversations()}
  }).subscribe();
 }
@@ -335,11 +335,19 @@ async function addGroupMembers(){
 
 async function startConversation(member){setMsgStatus("Ouverture...");const {data:mine}=await supabaseClient.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);const ids=(mine||[]).map(x=>x.conversation_id);if(ids.length){const {data:rows}=await supabaseClient.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids).eq("user_id",member.id);if(rows?.length){const {data:direct}=await supabaseClient.from("conversations").select("id,is_group").in("id",rows.map(x=>x.conversation_id)).eq("is_group",false);if(direct?.length){const {data:participants}=await supabaseClient.from("conversation_members").select("user_id").eq("conversation_id",direct[0].id);if(participants?.length===2){await openConversation(direct[0].id,member.full_name||"Membre");return}}}}const {data:c,error}=await supabaseClient.from("conversations").insert([{created_by:currentUser.id}]).select("id").single();if(error){setMsgStatus("Création impossible : "+error.message);return}const {error:me}=await supabaseClient.from("conversation_members").insert([{conversation_id:c.id,user_id:currentUser.id}]);if(me){setMsgStatus("Erreur : "+me.message);return}const {error:them}=await supabaseClient.from("conversation_members").insert([{conversation_id:c.id,user_id:member.id}]);if(them){setMsgStatus("Erreur : "+them.message);return}setMsgStatus("");await loadConversations();await openConversation(c.id,member.full_name||"Membre")}
 function safeText(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
-async function openConversation(id,name,isGroup=false){document.querySelector(".msg-panel").classList.add("chat-open");toggleMessengerMenu(false);activeConversationId=id;document.getElementById("chatTitle").textContent=name;document.getElementById("groupAddButton").style.display=isGroup?"inline-block":"none";document.getElementById("messageInput").disabled=false;document.getElementById("sendMessageButton").disabled=false;document.getElementById("attachMessageButton").disabled=false;document.getElementById("recordAudioButton").disabled=false;document.getElementById("messageList").innerHTML='<div class="msg-hint">Chargement...</div>';if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null}await loadMessages();await markConversationRead(id);await refreshReadStates();loadConversations();messageChannel=supabaseClient.channel("chat-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},p=>{if(activeConversationId===id){renderMessage(p.new);refreshReadStates()}}).subscribe()}
+async function openConversation(id,name,isGroup=false){document.querySelector(".msg-panel").classList.add("chat-open");toggleMessengerMenu(false);activeConversationId=id;document.getElementById("chatTitle").textContent=name;document.getElementById("groupAddButton").style.display=isGroup?"inline-block":"none";document.getElementById("messageInput").disabled=false;document.getElementById("sendMessageButton").disabled=false;document.getElementById("attachMessageButton").disabled=false;document.getElementById("recordAudioButton").disabled=false;document.getElementById("messageList").innerHTML='<div class="msg-hint">Chargement...</div>';if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null}await loadMessages();await markConversationRead(id);await refreshReadStates();loadConversations();messageChannel=supabaseClient.channel("chat-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},p=>{if(activeConversationId===id){const box=document.getElementById("messageList");const stickToBottom=box.scrollHeight-box.scrollTop-box.clientHeight<140;renderMessage(p.new).then(()=>{if(stickToBottom)scrollMessagesToBottom()});markConversationRead(id);refreshReadStates()}}).subscribe()}
 async function loadMessages(){const conversationAtLoad=activeConversationId;const {data,error}=await supabaseClient.from("messages").select("id,sender_id,content,media_path,created_at,reply_to_message_id").eq("conversation_id",conversationAtLoad).order("created_at",{ascending:true}).order("id",{ascending:true});const box=document.getElementById("messageList");if(conversationAtLoad!==activeConversationId)return;box.replaceChildren();if(error){box.innerHTML='<div class="msg-hint">Erreur : '+safeText(error.message)+'</div>';return}if(!data?.length){box.innerHTML='<div class="msg-hint">Envoyez le premier message !</div>';return}for(const message of data){if(conversationAtLoad!==activeConversationId)return;await renderMessage(message)}scrollMessagesToBottom()}
 function previewMessageImage(file){pendingMessageImage=file||null;const label=document.getElementById("messageFileName");if(!file){label.textContent="";return}if(!file.type.startsWith("image/")||file.size>10*1024*1024){alert("Choisissez une image de 10 MB maximum.");document.getElementById("messageFile").value="";pendingMessageImage=null;label.textContent="";return}label.textContent="📷 "+file.name}
-function scrollMessagesToBottom(){const box=document.getElementById("messageList");requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight;setTimeout(()=>{box.scrollTop=box.scrollHeight},80)})}
-async function renderMessage(m){
+function scrollMessagesToBottom(){const box=document.getElementById("messageList");if(!box)return;requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
+const renderingMessageIds=new Map();
+function renderMessage(m){
+ const key=String(m?.id??"");
+ if(key&&renderingMessageIds.has(key))return renderingMessageIds.get(key);
+ const task=renderMessageNow(m).finally(()=>{if(key)renderingMessageIds.delete(key)});
+ if(key)renderingMessageIds.set(key,task);
+ return task;
+}
+async function renderMessageNow(m){
  const box=document.getElementById("messageList");
  if(box.querySelector('[data-message-id="'+m.id+'"]'))return;
  const mine=m.sender_id===currentUser.id;
@@ -369,7 +377,7 @@ async function renderMessage(m){
   }else{const img=document.createElement("img");img.src=data.signedUrl;img.alt="Image envoyée";img.loading="lazy";b.append(img)}}}
  const time=document.createElement("small");time.textContent=m.created_at?new Date(m.created_at).toLocaleString("fr-FR"):"";if(mine){const state=document.createElement("span");state.className="read-state";state.textContent=" · ✓ Envoyé";time.append(state)}b.append(time);
  const reply=document.createElement("button");reply.type="button";reply.className="msg-reply-action";reply.textContent="↩ Répondre";reply.addEventListener("click",()=>setMessageReply(m));b.append(reply);
- box.append(b);scrollMessagesToBottom();
+ box.append(b);
 }
 async function forwardVoiceMessage(message){
  if(!message?.media_path||!currentUser)return;
