@@ -309,6 +309,94 @@ button:focus-visible,a:focus-visible{outline:3px solid #d8b65e;outline-offset:3p
  footer{padding-bottom:110px}
 }
 
+
+/* ===== IM-AFRICA — direction artistique inspirée de la maquette fournie =====
+   Blanc lumineux, or chaud, stories circulaires, cartes photo et navigation flottante.
+*/
+:root{
+ --gold:#c79a43;--gold2:#e2c27d;--gold-pale:#fbf2df;
+ --ink:#24231f;--muted:#85827b;--line:#eeeae2;--surface:#fff;
+ --page:#f6f5f2;--shadow:0 10px 30px rgba(44,36,22,.07)
+}
+body{background:var(--page);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{height:68px;padding:0 max(18px,calc((100vw - 1320px)/2));background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(30,25,15,.035);backdrop-filter:blur(16px)}
+.logo{font-size:23px;letter-spacing:-1px;color:#bd8d32;font-weight:850}
+.logo span{color:#282722}
+.search{background:#f4f3ef;border:1px solid #efede7;border-radius:24px;padding:11px 17px}
+.search:focus{background:#fff;border-color:#d7b66f;box-shadow:0 0 0 4px rgba(199,154,67,.13)}
+.header-actions{gap:9px}
+.header-actions>button:not(#authButton){width:39px;height:39px;border:1px solid #efede7;border-radius:50%;background:#faf9f6;color:#5c5548}
+.header-actions>button:not(#authButton):hover{background:var(--gold-pale);color:#936b24}
+#authButton{border:0;border-radius:22px;background:linear-gradient(135deg,#bd8d32,#dfc17d);box-shadow:0 5px 14px rgba(199,154,67,.25)}
+.container{max-width:1320px;margin:22px auto;grid-template-columns:220px minmax(0,650px) 270px;gap:20px}
+.menu,.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.menu{padding:13px}
+.menu-item{padding:12px 13px;border-radius:12px;color:#5c594f;font-size:14px;font-weight:600}
+.menu-item.active{background:#fbf1dc;color:#8d6724;box-shadow:inset 3px 0 var(--gold)}
+.menu-item:hover{background:#fcf7ed}
+.live-open{width:100%;text-align:left;padding:12px 13px;border-radius:12px;border:1px solid #f0dfc2;background:linear-gradient(100deg,#fff4e9,#fffaf2);color:#a44236}
+.live-hub{padding:17px;border:1px solid #eadfc9;border-radius:19px;background:linear-gradient(115deg,#fff 0%,#fffaf0 68%,#f5e7ca 100%);box-shadow:var(--shadow);margin-bottom:17px}
+.live-hub-title h2{color:#9b742e;font-size:18px}
+.live-hub-title p{color:#81796b}
+.live-hub-badge{background:#fff0ed;color:#b84236;border-radius:18px;padding:7px 11px}
+.live-hub-main{border:1px solid #f0e3ca;border-radius:15px;background:rgba(255,255,255,.78);padding:14px}
+.live-hub-main button{background:linear-gradient(135deg,#bd8d32,#dfc17d);border:0;border-radius:22px;color:white;padding:10px 16px}
+.live-hub-point{color:#6f685a}
+.stories{gap:15px;padding:5px 3px 17px;align-items:flex-start}
+.story{min-width:76px;width:76px;height:76px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#d6aa58,#f1dfb6,#b9862d);box-shadow:none;position:relative;display:flex;align-items:center;justify-content:center}
+.story img{position:relative;inset:auto;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff}
+.story strong{position:absolute;top:83px;left:-10px;right:-10px;text-align:center;color:#5b574f;text-shadow:none;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-create{background:#fff;border:1.5px dashed #d4b36e;color:#98712b}
+.story-create span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
+.story-create b{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#f7ecd5;color:#9b742e;font-size:22px}
+.composer{margin:6px 0 18px;padding:17px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}
+.composer h3{font-size:15px;color:#3a382f}
+.composer textarea{min-height:66px;border-radius:15px;background:#f7f6f2;border:1px solid #f0eee8;padding:14px}
+.action-btn{background:#faf5e9;border:1px solid #f0e6d1;color:#8e6b2b;border-radius:22px;padding:9px 14px}
+.publish{background:linear-gradient(135deg,#bd8d32,#dfc17d);border:0;border-radius:22px;padding:10px 23px;box-shadow:0 5px 13px #c79a4330}
+#feedMessage{border:1px solid var(--line);border-radius:13px;background:white;padding:12px}
+#feed .post{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);margin-bottom:18px}
+#feed .post-header{padding:16px 18px}
+#feed .post-header .avatar{width:44px;height:44px;border:2px solid #f1dfb9}
+#feed .post-text{font-size:14px;color:#3d3a33;line-height:1.65}
+#feed .post-image{max-height:520px;object-fit:cover}
+#feed .post-stats{border-bottom:1px solid #f0eee9;color:#8a857b}
+#feed .post-actions{padding:12px 5px}
+#feed .post-actions button{font-size:13px;color:#6e695f;border-radius:12px;padding:8px}
+#feed .post-actions button:hover{background:#fbf3e3;color:#98712b}
+.rightbar .card{padding:16px}
+.rightbar .card h3{font-size:14px;color:#403c33}
+.suggestion button{background:#fbf2df;border:1px solid #eee0c2;color:#8c6928;border-radius:20px}
+.mobile-nav{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:12px;width:min(520px,calc(100% - 24px));padding:8px 9px;background:rgba(255,255,255,.94);border:1px solid #eee8dc;border-radius:25px;box-shadow:0 8px 30px rgba(35,29,18,.18);backdrop-filter:blur(16px)}
+.mobile-nav button{border-radius:50%;min-width:42px;min-height:42px}
+.mobile-nav button.active{background:#f8edd5;color:#936b24}
+@media(max-width:950px){.container{grid-template-columns:190px minmax(0,1fr);gap:14px}.rightbar{display:none}}
+@media(max-width:650px){
+ body{background:#f7f6f3}
+ header{height:58px;padding:0 10px}
+ .logo{font-size:16px}
+ .search{width:31%;padding:8px 10px;font-size:12px}
+ .header-actions{gap:4px}
+ .header-actions>button:not(#authButton){width:32px;height:32px;font-size:15px}
+ #authButton{padding:7px 9px;font-size:11px}
+ .container{display:block;margin:12px auto;padding:0 10px}
+ .sidebar,.rightbar{display:none}
+ .live-hub{padding:13px;border-radius:16px;margin-bottom:14px}
+ .live-hub-title h2{font-size:16px}
+ .live-hub-main{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+ .live-hub-main button{margin-left:auto}
+ .stories{gap:13px;padding:5px 3px 20px;margin-bottom:2px}
+ .story{width:65px;min-width:65px;height:65px}
+ .story strong{top:70px;font-size:10px}
+ .composer{padding:14px;border-radius:16px;margin-top:8px}
+ #feed .post{border-radius:16px}
+ #feed .post-header{padding:13px}
+ #feed .post-image{max-height:440px}
+ .mobile-nav{bottom:8px;width:calc(100% - 18px);border-radius:22px;padding:6px}
+ .mobile-nav button{min-width:38px;min-height:38px}
+ footer{padding-bottom:100px}
+}
+
 </style>
 </head><body>
 <header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
