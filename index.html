@@ -125,6 +125,22 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 .msg-bubble.sticker-message{background:transparent!important;box-shadow:none!important;padding:2px!important;font-size:58px!important;line-height:1.2!important}
 @media(max-width:600px){.sticker-picker{left:5px;right:5px;max-height:42vh}.sticker-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.sticker-item{font-size:29px;min-height:49px}}
 
+
+/* IM-AFRICA — bulles de conversation raffinées */
+.msg-chat-body{background:#f7f5ef;gap:8px;padding:16px 14px 18px;scroll-behavior:smooth}
+.msg-bubble{position:relative;max-width:min(78%,520px);padding:10px 13px 8px;border:1px solid #eee9df;border-radius:17px 17px 17px 5px;background:#fff;color:#292929;box-shadow:0 2px 7px rgba(53,42,20,.055);line-height:1.45;font-size:14px;transition:box-shadow .18s ease,transform .18s ease}
+.msg-bubble.mine{align-self:flex-end;border-color:#ecd9a9;border-radius:17px 17px 5px 17px;background:linear-gradient(145deg,#fff4d7,#f8e6b9);color:#342b1b}
+.msg-bubble:not(.mine){margin-right:auto}.msg-bubble.mine{margin-left:auto}
+.msg-bubble>span:not(.read-state){white-space:pre-wrap}
+.msg-bubble small{display:flex;justify-content:flex-end;align-items:center;gap:3px;color:#8b877e;font-size:10px;line-height:1.2;margin-top:6px;text-align:right}
+.msg-bubble.mine small{color:#92743c}
+.msg-bubble .read-state{font-size:10px;color:#92743c;margin-left:3px}
+.msg-bubble .msg-reply-action{margin:5px 0 0 auto;padding:3px 0;color:#9a741f;font-size:10px;opacity:.82}
+.msg-reply-quote{border-left:3px solid #c99a32;background:rgba(201,154,50,.10);border-radius:7px;padding:8px 10px;margin-bottom:8px;font-size:12px;color:#765719}
+.msg-bubble img{border-radius:12px;margin-top:4px;box-shadow:0 1px 4px #00000012}
+.msg-bubble.sticker-message{background:transparent!important;border:0!important;box-shadow:none!important}
+.msg-bubble .voice-player{border-radius:14px}
+@media(max-width:600px){.msg-chat-body{padding:12px 9px 14px;gap:7px}.msg-bubble{max-width:86%;padding:9px 11px 7px;font-size:13.5px}.msg-bubble small{font-size:9px;margin-top:5px}.msg-bubble img{max-width:min(260px,72vw);max-height:300px}}
 </style>
 </head><body>
 <header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
