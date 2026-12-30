@@ -104,6 +104,20 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 #recordAudioButton.recording{background:#c0392b!important;color:white!important;transform:scale(1.06)}
 @media(max-width:800px){.msg-compose textarea#messageInput{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;font-size:16px!important;padding:10px 12px!important}}
 
+
+/* Liste des conversations : lignes horizontales confortables, style messagerie mobile */
+.msg-person{display:flex!important;align-items:center!important;gap:13px!important;width:100%;min-height:76px;padding:12px 15px!important;text-align:left!important;background:#fff!important;border-bottom:1px solid #f0eee9!important}
+.msg-person:hover,.msg-person.active{background:#fffaf0!important}
+.msg-person>.avatar{width:52px!important;height:52px!important;min-width:52px!important;border-radius:50%!important;margin:0!important;overflow:hidden!important;background:#f0d38c!important;font-size:18px!important}
+.msg-person>.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.msg-person-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.msg-person-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.msg-person-top strong{font-size:15px!important;color:#292929;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-person-time{flex:0 0 auto;color:#999;font-size:11px;font-weight:500}
+.msg-person-preview{display:block!important;color:#858585!important;font-size:12px!important;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.msg-person .unread-badge{margin-left:0!important;flex:0 0 auto}
+@media(max-width:800px){.msg-panel:not(.chat-open){grid-template-columns:1fr!important}.msg-sidebar{width:100%;border-right:0!important}.msg-top{min-height:62px;padding:14px 17px!important}.msg-top h2{font-size:20px!important}.msg-search{display:block!important;width:calc(100% - 24px)!important;margin:10px 12px 8px!important;padding:12px 15px!important;font-size:14px!important}.msg-person{min-height:78px;padding:12px 16px!important;display:flex!important;text-align:left!important}.msg-person>.avatar{width:54px!important;height:54px!important;min-width:54px!important;margin:0!important}.msg-person strong{font-size:15px!important}.msg-person small{display:block!important}.msg-person-preview{display:block!important}.msg-person-info{display:flex!important}.msg-person-top{display:flex!important}.msg-person-time{display:block!important}.msg-panel.chat-open{grid-template-columns:1fr!important}}
+
 </style>
 </head><body>
 <header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
@@ -294,17 +308,23 @@ async function loadConversations(){
  const {data:mine,error}=await supabaseClient.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);
  if(error){list.textContent="Erreur : "+error.message;return}if(!mine?.length){list.innerHTML='<div class="msg-hint">Aucune conversation.<br>Recherchez un membre ou créez un groupe.</div>';return}
  const ids=mine.map(x=>x.conversation_id);
- const [{data:members,error:e},{data:convs,error:ce}]=await Promise.all([
+ const [{data:members,error:e},{data:convs,error:ce},{data:messages}]=await Promise.all([
   supabaseClient.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids),
-  supabaseClient.from("conversations").select("id,is_group,group_name").in("id",ids)
+  supabaseClient.from("conversations").select("id,is_group,group_name").in("id",ids),
+  supabaseClient.from("messages").select("id,conversation_id,content,media_path,created_at").in("conversation_id",ids).order("created_at",{ascending:false}).limit(Math.min(500,ids.length*30))
  ]);
  if(e||ce){list.textContent="Erreur de lecture des conversations.";return}
  const other=[...new Set((members||[]).filter(x=>x.user_id!==currentUser.id).map(x=>x.user_id))];
  const {data:profiles}=other.length?await supabaseClient.from("profiles").select("id,full_name,avatar_url").in("id",other):{data:[]};
- const names=new Map((profiles||[]).map(p=>[p.id,{name:p.full_name||"Membre",avatar:p.avatar_url||null}]));list.replaceChildren();
- (convs||[]).forEach(c=>{const groupMembers=(members||[]).filter(x=>x.conversation_id===c.id);const others=groupMembers.filter(x=>x.user_id!==currentUser.id);if(!others.length)return;
-  const isGroup=!!c.is_group;const label=isGroup?(c.group_name||"Groupe sans nom"):((names.get(others[0].user_id)||{}).name||"Membre");
-  const b=document.createElement("button");b.className="msg-person";b.type="button";const a=avatarMarkup(null,isGroup?"👥":label);const info=document.createElement("span"),n=document.createElement("strong"),sub=document.createElement("small");n.textContent=(isGroup?"👥 ":"")+label;sub.textContent=isGroup?(groupMembers.length+" membres · Groupe"):"Ouvrir la conversation";info.append(n,sub);b.append(a,info);
+ const names=new Map((profiles||[]).map(p=>[p.id,{name:p.full_name||"Membre",avatar:p.avatar_url||null}]));
+ const latest=new Map();(messages||[]).forEach(m=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m)});
+ const rows=(convs||[]).map(c=>{const groupMembers=(members||[]).filter(x=>x.conversation_id===c.id);const others=groupMembers.filter(x=>x.user_id!==currentUser.id);if(!others.length)return null;const isGroup=!!c.is_group;const person=names.get(others[0].user_id)||{};return {c,groupMembers,others,isGroup,label:isGroup?(c.group_name||"Groupe sans nom"):(person.name||"Membre"),avatar:isGroup?null:person.avatar,last:latest.get(c.id)||null}}).filter(Boolean);
+ rows.sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));list.replaceChildren();
+ rows.forEach(({c,groupMembers,isGroup,label,avatar,last})=>{
+  const b=document.createElement("button");b.className="msg-person"+(activeConversationId===c.id?" active":"");b.type="button";b.setAttribute("aria-label","Ouvrir la conversation avec "+label);
+  const a=avatarMarkup(avatar,isGroup?"👥":label);if(isGroup)a.classList.add("group-avatar");
+  const info=document.createElement("span");info.className="msg-person-info";const top=document.createElement("span");top.className="msg-person-top";const n=document.createElement("strong");n.textContent=(isGroup?"👥 ":"")+label;const when=document.createElement("time");when.className="msg-person-time";if(last?.created_at){const d=new Date(last.created_at);when.textContent=d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})===new Date().toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})?d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}top.append(n,when);
+  const sub=document.createElement("small");sub.className="msg-person-preview";let preview=last?.content||"";if(last?.media_path){const path=last.media_path.toLowerCase();preview=/\.(webm|ogg|mp3|m4a|wav|aac)$/.test(path)?"🎤 Message vocal":(/\.(jpg|jpeg|png|gif|webp|heic)$/.test(path)?"📷 Photo":"📎 Pièce jointe")}sub.textContent=preview||(isGroup?groupMembers.length+" membres · Groupe":"Touchez pour ouvrir la conversation");info.append(top,sub);b.append(a,info);
   const unread=unreadCounts[c.id]||0;if(unread){const badge=document.createElement("span");badge.className="unread-badge";badge.textContent=unread;b.append(badge)}b.onclick=()=>openConversation(c.id,label,isGroup);list.append(b);
  });if(!list.children.length)list.innerHTML='<div class="msg-hint">Aucune conversation disponible.</div>'
 }
