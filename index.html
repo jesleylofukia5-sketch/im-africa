@@ -489,7 +489,22 @@ messageTextarea.addEventListener("input",()=>{messageTextarea.style.height="42px
 const stickerCollections={all:["😂","🥰","😍","😘","❤️","💕","🔥","👏","👍","🙏","😭","🤣","😎","🥳","🤗","💯","🌍","🌟","🎉","🤝","👋","🙌","💪","✨","❤️‍🔥"],love:["❤️","💕","💖","💘","😍","🥰","😘","💋","💞","❤️‍🔥"],fun:["😂","🤣","😜","🤪","😎","🙈","🤭","😅","🤯","🤩"],hello:["👋","🙏","🤝","🙌","😊","☀️","🌹","💐","🎉","👏"],africa:["🌍","🌍","🦁","🐘","🌴","🥁","🎶","☀️","🤝","❤️"]};
 function buildStickerPicker(category="all"){const grid=document.getElementById("stickerGrid");if(!grid)return;grid.innerHTML="";(stickerCollections[category]||stickerCollections.all).forEach(sticker=>{const b=document.createElement("button");b.type="button";b.className="sticker-item";b.textContent=sticker;b.title="Envoyer "+sticker;b.addEventListener("click",()=>sendSticker(sticker));grid.append(b)});document.querySelectorAll("#stickerTabs button").forEach(b=>b.classList.toggle("active",b.dataset.category===category))}
 function toggleStickerPicker(force){const panel=document.getElementById("stickerPicker");if(!panel)return;const open=typeof force==="boolean"?force:!panel.classList.contains("open");panel.classList.toggle("open",open);if(open)buildStickerPicker("all")}
-function sendSticker(sticker){if(!activeConversationId)return;const input=document.getElementById("messageInput");input.value=sticker;toggleStickerPicker(false);document.getElementById("messageForm").requestSubmit()}
+function sendSticker(sticker){
+ const input=document.getElementById("messageInput");
+ if(!input||!activeConversationId)return;
+ // Ajouter le sticker dans le champ de rédaction sans envoyer le message.
+ const start=Number.isInteger(input.selectionStart)?input.selectionStart:input.value.length;
+ const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:input.value.length;
+ const before=input.value.slice(0,start), after=input.value.slice(end);
+ const needsSpace=before.length>0&&!/\s$/.test(before);
+ const insert=(needsSpace?" ":"")+sticker+" ";
+ input.value=before+insert+after;
+ const caret=(before+insert).length;
+ input.focus();
+ try{input.setSelectionRange(caret,caret)}catch(_){}
+ input.dispatchEvent(new Event("input",{bubbles:true}));
+ toggleStickerPicker(false);
+}
 document.getElementById("stickerTabs")?.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)buildStickerPicker(b.dataset.category)});
 document.getElementById("messageForm").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("messageInput"),content=input.value.trim();if((!content&&!pendingMessageImage&&!pendingVoiceBlob)||!activeConversationId)return;const btn=document.getElementById("sendMessageButton");btn.disabled=true;setMsgStatus("Envoi...");try{let media_path=null;let uploadFile=pendingVoiceBlob||pendingMessageImage;if(uploadFile){const isVoice=!!pendingVoiceBlob;const ext=isVoice?(pendingVoiceBlob.type.includes("ogg")?"ogg":"webm"):(pendingMessageImage.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");media_path=currentUser.id+"/"+activeConversationId+"/"+Date.now()+"."+ext;const {error:uploadError}=await supabaseClient.storage.from("message-media").upload(media_path,uploadFile,{contentType:uploadFile.type|| (isVoice?"audio/webm":"image/jpeg"),upsert:false});if(uploadError)throw uploadError}const payload={conversation_id:activeConversationId,sender_id:currentUser.id,content,media_path,reply_to_message_id:replyingToMessage?.id||null};const {error}=await supabaseClient.from("messages").insert([payload]);if(error)throw error;input.value="";toggleStickerPicker(false);input.style.height="42px";pendingMessageImage=null;pendingVoiceBlob=null;cancelMessageReply();document.getElementById("messageFile").value="";document.getElementById("messageFileName").textContent="";setMsgStatus("")}catch(error){setMsgStatus("Envoi impossible : "+(error.message||"erreur inconnue"))}finally{btn.disabled=false}});
 
