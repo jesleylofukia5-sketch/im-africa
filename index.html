@@ -141,6 +141,25 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 .msg-bubble.sticker-message{background:transparent!important;border:0!important;box-shadow:none!important}
 .msg-bubble .voice-player{border-radius:14px}
 @media(max-width:600px){.msg-chat-body{padding:12px 9px 14px;gap:7px}.msg-bubble{max-width:86%;padding:9px 11px 7px;font-size:13.5px}.msg-bubble small{font-size:9px;margin-top:5px}.msg-bubble img{max-width:min(260px,72vw);max-height:300px}}
+
+/* IM-AFRICA — profils : présentation blanche et dorée */
+.friends-panel:has(#profileContent){width:min(520px,100%);padding:0!important;overflow:hidden;border-radius:24px;box-shadow:0 22px 70px #0003}
+#profileContent{position:relative;text-align:center;padding:0 22px 25px;background:linear-gradient(180deg,#fffaf0 0,#fff 190px)}
+#profileContent .profile-cover{height:138px;margin:0 -22px 0;background:linear-gradient(125deg,#b78322,#f2d58e 55%,#fff0c8);position:relative;overflow:hidden}
+#profileContent .profile-cover:after{content:"🌍";position:absolute;right:24px;top:20px;font-size:76px;opacity:.16}
+#profileContent .profile-avatar{width:116px;height:116px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 5px 20px #0002;margin-top:-58px;position:relative;background:#f3dfb2}
+#profileContent .profile-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;color:#8b6217}
+#profileContent .profile-name{font-size:23px;color:#29251e;margin:12px 0 5px;letter-spacing:-.3px}
+#profileContent .profile-subtitle{font-size:13px;color:#8b8170;margin-bottom:18px}
+#profileContent .profile-divider{height:1px;background:#f0e8d8;margin:17px 0}
+#profileContent .profile-badge{display:inline-flex;align-items:center;gap:6px;background:#fff3d5;color:#896116;border:1px solid #f0dfb7;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700}
+#profileContent .profile-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:18px}
+#profileContent .profile-actions button{border:0;border-radius:22px;padding:12px 16px;font-size:13px;font-weight:700;box-shadow:0 2px 8px #0000000a}
+#profileContent .profile-actions .profile-primary{background:linear-gradient(135deg,#c99a32,#e4bd68);color:#fff}
+#profileContent .profile-actions .profile-secondary{background:#fff4d9;color:#805c13}
+.friends-panel:has(#profileContent)>.friends-close{position:absolute;z-index:3;right:22px;top:18px;width:36px;height:36px;border-radius:50%;background:#ffffffd9;color:#624813}
+@media(max-width:600px){.friends-overlay:has(#profileContent){align-items:flex-end;padding:0}.friends-panel:has(#profileContent){width:100%;max-height:88vh;border-radius:24px 24px 0 0}#profileContent .profile-cover{height:125px}}
+
 </style>
 </head><body>
 <header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
@@ -744,7 +763,28 @@ async function runGlobalSearch(value){document.getElementById('globalSearchOverl
  const {data:videos,error:ve}=await supabaseClient.from('posts').select('id,author_name,content,media_url,created_at').eq('media_type','video').ilike('content','%'+term+'%').order('created_at',{ascending:false}).limit(10);if(!ve&&videos?.length){any=true;addSearchHeading(box,'🎥 Vidéos');videos.forEach(v=>{const row=friendRow(v.author_name||'Membre',(v.content||'Vidéo').slice(0,160),[{text:'Ouvrir',action:()=>{closeGlobalSearch();alert('Retrouvez cette vidéo dans le fil des publications.')}}]);box.append(row)})}
  if(!any)box.textContent='Aucun compte ou contenu trouvé.';
 }
-async function openMemberProfile(person){const box=document.getElementById('profileContent');document.getElementById('profileOverlay').style.display='flex';box.textContent='Chargement du profil...';const {data:p}=await supabaseClient.from('profiles').select('id,full_name,avatar_url,created_at').eq('id',person.id).maybeSingle();const member=p||person;box.replaceChildren();const title=document.createElement('h2');title.textContent=member.full_name||'Membre IM-AFRICA';title.style.color='#a87917';box.append(title);if(member.avatar_url){const img=document.createElement('img');img.src=member.avatar_url;img.style.cssText='width:90px;height:90px;border-radius:50%;object-fit:cover;margin:12px 0';box.append(img)}const desc=document.createElement('p');desc.textContent='Membre de la communauté IM-AFRICA';desc.style.cssText='color:#777;margin:8px 0 16px';box.append(desc);const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;flex-wrap:wrap';const add=document.createElement('button');add.textContent='👥 Ajouter en ami';add.onclick=async()=>{await sendFriendRequest(member.id)};const msg=document.createElement('button');msg.textContent='💬 Envoyer un message';msg.onclick=()=>{closeProfile();openMessenger();startConversation({id:member.id,full_name:member.full_name||'Membre'})};[add,msg].forEach(b=>{b.style.cssText='border:0;border-radius:20px;padding:10px 14px;background:#fff1ce;color:#805c13;font-weight:bold';actions.append(b)});box.append(actions);if(currentUser&&currentUser.id===member.id)add.style.display='none';}
+async function openMemberProfile(person){
+ const box=document.getElementById('profileContent');
+ document.getElementById('profileOverlay').style.display='flex';
+ box.textContent='Chargement du profil...';
+ const {data:p}=await supabaseClient.from('profiles').select('id,full_name,avatar_url,created_at').eq('id',person.id).maybeSingle();
+ const member=p||person;box.replaceChildren();
+ const cover=document.createElement('div');cover.className='profile-cover';box.append(cover);
+ let avatar;
+ if(member.avatar_url){avatar=document.createElement('img');avatar.src=member.avatar_url;avatar.alt='Photo de profil de '+(member.full_name||'membre');avatar.className='profile-avatar';avatar.onerror=()=>{avatar.replaceWith(makeFallback())}}
+ else avatar=makeFallback();
+ function makeFallback(){const el=document.createElement('div');el.className='profile-avatar profile-avatar-fallback';el.textContent=(member.full_name||'U').trim().charAt(0).toUpperCase();return el}
+ box.append(avatar);
+ const title=document.createElement('h2');title.className='profile-name';title.textContent=member.full_name||'Membre IM-AFRICA';box.append(title);
+ const desc=document.createElement('p');desc.className='profile-subtitle';desc.textContent='Membre de la communauté IM-AFRICA';box.append(desc);
+ const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='🌍 One World. One Connection.';box.append(badge);
+ const divider=document.createElement('div');divider.className='profile-divider';box.append(divider);
+ const actions=document.createElement('div');actions.className='profile-actions';
+ const add=document.createElement('button');add.className='profile-secondary';add.textContent='👥 Ajouter en ami';add.onclick=async()=>{await sendFriendRequest(member.id)};
+ const msg=document.createElement('button');msg.className='profile-primary';msg.textContent='💬 Envoyer un message';msg.onclick=()=>{closeProfile();openMessenger();startConversation({id:member.id,full_name:member.full_name||'Membre'})};
+ if(currentUser&&currentUser.id===member.id){add.style.display='none';msg.textContent='💬 Ouvrir ma messagerie'}
+ actions.append(add,msg);box.append(actions);
+}
 function closeProfile(){document.getElementById('profileOverlay').style.display='none'}
 
 // --- INITIALISATION CENTRALISEE DES NOTIFICATIONS ---
