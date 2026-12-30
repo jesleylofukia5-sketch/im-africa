@@ -160,6 +160,34 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 .friends-panel:has(#profileContent)>.friends-close{position:absolute;z-index:3;right:22px;top:18px;width:36px;height:36px;border-radius:50%;background:#ffffffd9;color:#624813}
 @media(max-width:600px){.friends-overlay:has(#profileContent){align-items:flex-end;padding:0}.friends-panel:has(#profileContent){width:100%;max-height:88vh;border-radius:24px 24px 0 0}#profileContent .profile-cover{height:125px}}
 
+
+/* Fil d’actualité : présentation éditoriale IM-AFRICA, sans modifier les fonctions */
+#feed{display:flex;flex-direction:column;gap:18px}
+#feed .post{border:1px solid #eee7d8;border-radius:19px;box-shadow:0 8px 26px rgba(50,38,12,.055);transition:box-shadow .2s ease,transform .2s ease}
+#feed .post:hover{box-shadow:0 12px 32px rgba(50,38,12,.09)}
+#feed .post-header{padding:18px 19px;gap:13px}
+#feed .post-header .avatar{width:48px;height:48px;border:2px solid #f0d99f;box-shadow:0 0 0 3px #fff8e9;font-size:15px}
+#feed .post-header strong{font-size:14px;color:#252525;letter-spacing:.1px}
+#feed .post-header small{display:inline-block;margin-top:4px;font-size:11px;color:#9a8966}
+#feed .post-text{padding:2px 19px 17px;font-size:15px;line-height:1.75;color:#393939;white-space:pre-wrap}
+#feed .post-image{max-height:560px;object-fit:cover;background:#f4f0e7}
+#feed .post video{display:block;width:100%;max-height:560px;background:#171717;object-fit:contain}
+#feed .post-stats{margin:0 17px;padding:13px 2px;color:#8a806c;font-size:12px;border-bottom:1px solid #f1eee7}
+#feed .post-actions{display:flex;justify-content:space-around;gap:5px;padding:9px 12px}
+#feed .post-actions button{flex:1;min-width:0;padding:10px 5px;border-radius:10px;font-size:13px;color:#756b58;transition:background .18s,color .18s}
+#feed .post-actions button:hover{background:#fff7e5;color:#986d19}
+#feed .post-actions button.liked{background:#fff0f0;color:#d33}
+#feed .comments-area{padding:4px 18px 16px;background:linear-gradient(180deg,#fff,#fffdf9)}
+#feed .comment-compose input{background:#faf9f6;border-color:#eee7d8}
+#feed .comment-compose input:focus{border-color:#d8b45f;box-shadow:0 0 0 3px #c99a3218}
+#feedMessage{margin:4px 0 10px;border-radius:12px;background:#fffdf8;border:1px solid #f0e8d6}
+.composer{border:1px solid #eee7d8;border-radius:19px;box-shadow:0 8px 24px rgba(50,38,12,.045);padding:19px}
+.composer h3{font-size:17px;color:#302b21}
+.composer textarea{background:#faf9f6;border:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+.composer textarea:focus{border-color:#d8b45f;box-shadow:0 0 0 3px #c99a3218}
+#mediaPreview img,#mediaPreview video{max-width:100%;max-height:300px;border-radius:14px;object-fit:contain}
+@media(max-width:650px){#feed{gap:13px}#feed .post{border-radius:15px;margin-bottom:0}#feed .post-header{padding:14px 14px}#feed .post-text{padding:0 14px 14px;font-size:14px;line-height:1.65}#feed .post-image{max-height:430px}#feed .post video{max-height:430px}#feed .post-stats{margin:0 13px;padding:11px 1px;font-size:11px}#feed .post-actions{padding:7px 8px}#feed .post-actions button{font-size:11px;padding:10px 2px}#feed .comments-area{padding:3px 13px 13px}.composer{padding:15px;border-radius:16px}}
+
 </style>
 </head><body>
 <header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
