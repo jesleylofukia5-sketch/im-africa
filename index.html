@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#ffffff">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -631,6 +631,19 @@ header{height:68px;padding:0 max(14px,calc((100vw - 1280px)/2));background:#fff;
     margin-left: auto;
     margin-right: auto;
   }
+}
+
+/* IM-AFRICA — application mobile : cadrage stable, sans zoom manuel */
+html{width:100%;min-width:0;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y;}
+body{width:100%;min-width:0;max-width:100%;margin:0 auto;overflow-x:hidden;}
+*,*::before,*::after{box-sizing:border-box;}
+@media(max-width:650px){
+  header{width:100%;max-width:100%;}
+  .container{width:100%;max-width:100%;margin:12px auto 0;padding-left:12px;padding-right:12px;display:block;}
+  .home-hero{width:100%;max-width:100%;padding-left:12px;padding-right:12px;margin-left:auto;margin-right:auto;}
+  .live-hub,.composer,#feed,.stories{width:100%;max-width:100%;margin-left:auto;margin-right:auto;}
+  .mobile-nav{width:100%;left:0;right:0;}
+  img,video{max-width:100%;}
 }
 </style>
 </head><body>
@@ -1488,4 +1501,11 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.ge
 })();
 </script>
 
+
+<script>
+// Maintient le cadrage de l’application sur mobile (sans bloquer le défilement).
+document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('gesturechange',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('gestureend',function(e){e.preventDefault();},{passive:false});
+</script>
 </body></html>
