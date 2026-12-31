@@ -161,449 +161,81 @@ header{height:68px;background:white;border-bottom:1px solid #eee;display:flex;al
 @media(max-width:600px){.friends-overlay:has(#profileContent){align-items:flex-end;padding:0}.friends-panel:has(#profileContent){width:100%;max-height:88vh;border-radius:24px 24px 0 0}#profileContent .profile-cover{height:125px}}
 
 
-/* Fil d’actualité : présentation éditoriale IM-AFRICA, sans modifier les fonctions */
-#feed{display:flex;flex-direction:column;gap:18px}
-#feed .post{border:1px solid #eee7d8;border-radius:19px;box-shadow:0 8px 26px rgba(50,38,12,.055);transition:box-shadow .2s ease,transform .2s ease}
-#feed .post:hover{box-shadow:0 12px 32px rgba(50,38,12,.09)}
-#feed .post-header{padding:18px 19px;gap:13px}
-#feed .post-header .avatar{width:48px;height:48px;border:2px solid #f0d99f;box-shadow:0 0 0 3px #fff8e9;font-size:15px}
-#feed .post-header strong{font-size:14px;color:#252525;letter-spacing:.1px}
-#feed .post-header small{display:inline-block;margin-top:4px;font-size:11px;color:#9a8966}
-#feed .post-text{padding:2px 19px 17px;font-size:15px;line-height:1.75;color:#393939;white-space:pre-wrap}
-#feed .post-image{max-height:560px;object-fit:cover;background:#f4f0e7}
-#feed .post video{display:block;width:100%;max-height:560px;background:#171717;object-fit:contain}
-#feed .post-stats{margin:0 17px;padding:13px 2px;color:#8a806c;font-size:12px;border-bottom:1px solid #f1eee7}
-#feed .post-actions{display:flex;justify-content:space-around;gap:5px;padding:9px 12px}
-#feed .post-actions button{flex:1;min-width:0;padding:10px 5px;border-radius:10px;font-size:13px;color:#756b58;transition:background .18s,color .18s}
-#feed .post-actions button:hover{background:#fff7e5;color:#986d19}
-#feed .post-actions button.liked{background:#fff0f0;color:#d33}
-#feed .comments-area{padding:4px 18px 16px;background:linear-gradient(180deg,#fff,#fffdf9)}
-#feed .comment-compose input{background:#faf9f6;border-color:#eee7d8}
-#feed .comment-compose input:focus{border-color:#d8b45f;box-shadow:0 0 0 3px #c99a3218}
-#feedMessage{margin:4px 0 10px;border-radius:12px;background:#fffdf8;border:1px solid #f0e8d6}
-.composer{border:1px solid #eee7d8;border-radius:19px;box-shadow:0 8px 24px rgba(50,38,12,.045);padding:19px}
-.composer h3{font-size:17px;color:#302b21}
-.composer textarea{background:#faf9f6;border:1px solid transparent;transition:border-color .2s,box-shadow .2s}
-.composer textarea:focus{border-color:#d8b45f;box-shadow:0 0 0 3px #c99a3218}
-#mediaPreview img,#mediaPreview video{max-width:100%;max-height:300px;border-radius:14px;object-fit:contain}
-@media(max-width:650px){#feed{gap:13px}#feed .post{border-radius:15px;margin-bottom:0}#feed .post-header{padding:14px 14px}#feed .post-text{padding:0 14px 14px;font-size:14px;line-height:1.65}#feed .post-image{max-height:430px}#feed .post video{max-height:430px}#feed .post-stats{margin:0 13px;padding:11px 1px;font-size:11px}#feed .post-actions{padding:7px 8px}#feed .post-actions button{font-size:11px;padding:10px 2px}#feed .comments-area{padding:3px 13px 13px}.composer{padding:15px;border-radius:16px}}
-
-
-/* Centre de notifications IM-AFRICA */
-.notif-overlay{display:none;position:fixed;inset:0;z-index:2600;background:rgba(20,18,13,.48);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:14px}
-.notif-panel{width:min(560px,100%);max-height:min(760px,92vh);overflow:auto;background:#fff;border:1px solid #f0e4c9;border-radius:22px;box-shadow:0 22px 70px #0003}
-.notif-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;background:linear-gradient(120deg,#fffaf0,#fff);border-bottom:1px solid #f2ead9}
-.notif-head h2{font-size:21px;color:#8b641b}.notif-head p{font-size:12px;color:#8a867d;margin-top:5px}.notif-close{border:0;background:#f7f2e8;color:#70531c;border-radius:50%;width:36px;height:36px;font-size:22px}
-.notif-list{padding:12px}.notif-item{display:flex;align-items:center;gap:13px;padding:14px 12px;border:1px solid #f1eee7;border-radius:15px;margin:8px 0;background:#fff;transition:.2s}.notif-item:hover{background:#fffaf0;border-color:#ead9ae}.notif-icon{width:43px;height:43px;flex:0 0 43px;border-radius:14px;background:#fff3d5;display:grid;place-items:center;font-size:20px}.notif-copy{min-width:0;flex:1}.notif-copy strong{display:block;color:#302d27;font-size:14px}.notif-copy small{display:block;color:#888;font-size:12px;margin-top:4px;line-height:1.4}.notif-count{min-width:27px;height:27px;padding:0 8px;border-radius:20px;background:#c99a32;color:white;font-size:12px;font-weight:800;display:grid;place-items:center}.notif-action{border:0;border-radius:20px;background:#fff0c9;color:#805c13;font-weight:700;padding:8px 12px;font-size:12px}.notif-footer{padding:13px 20px 19px;text-align:center;color:#999;font-size:11px}
-@media(max-width:600px){.notif-overlay{align-items:flex-end;padding:0}.notif-panel{width:100%;max-height:88vh;border-radius:22px 22px 0 0}.notif-head{padding:18px}.notif-list{padding:8px 12px 16px}}
-
-
-/* Accueil IM-AFRICA : présentation et navigation */
-.home-hero{max-width:1360px;margin:22px auto 0;padding:0 20px}.home-hero-inner{position:relative;overflow:hidden;min-height:205px;border-radius:22px;padding:30px 38px;background:linear-gradient(112deg,#fff 0%,#fffaf0 58%,#f2dfb5 100%);border:1px solid #efdfbb;box-shadow:0 8px 28px #7a5a1b0d;display:flex;align-items:center;justify-content:space-between}.home-hero-copy{position:relative;z-index:1;max-width:700px}.home-eyebrow{display:inline-block;color:#98701e;font-size:11px;font-weight:800;letter-spacing:1.5px;margin-bottom:12px}.home-hero h1{font-size:clamp(25px,3vw,38px);color:#29251d;line-height:1.15}.home-hero h1 em{font-style:normal;color:#bd8b25}.home-hero p{color:#706858;font-size:14px;line-height:1.6;margin:10px 0 17px;max-width:570px}.home-hero-actions{display:flex;gap:10px;flex-wrap:wrap}.home-hero-actions button{border:0;border-radius:24px;padding:11px 17px;background:#c99a32;color:white;font-weight:700;box-shadow:0 3px 9px #c99a3233}.home-hero-actions .home-secondary{background:white;color:#8d681c;border:1px solid #ead8ae;box-shadow:none}.home-hero-mark{font-size:105px;opacity:.88;margin-right:7%;filter:drop-shadow(0 8px 10px #9c762333)}.home-tagline{text-align:right;color:#9b7a39;font-size:10px;font-weight:800;letter-spacing:2px;padding:9px 16px 0}.home-tagline span{color:#c99a32;padding:0 5px}.search:focus{box-shadow:0 0 0 2px #c99a3255;background:#fff}.rightbar .card{border:1px solid #f0e6d2}.suggestion{padding:7px 0}.suggestion button{white-space:nowrap}.menu-item{transition:background .18s ease,color .18s ease}.menu-item:hover{transform:translateX(2px)}
-@media(max-width:650px){.home-hero{padding:0 10px;margin-top:12px}.home-hero-inner{min-height:0;padding:21px 18px;border-radius:17px}.home-hero-mark{font-size:54px;margin:0 0 0 8px;align-self:flex-start}.home-eyebrow{font-size:9px;letter-spacing:1px}.home-hero h1{font-size:24px}.home-hero p{font-size:12px;margin:8px 0 13px}.home-hero-actions{gap:7px}.home-hero-actions button{font-size:11px;padding:10px 12px}.home-tagline{font-size:9px;padding-top:7px}.search{min-width:0}}
-.explore-section{background:linear-gradient(135deg,#fffaf0,#fff);border:1px solid #f0e2c3;border-radius:15px;padding:14px;margin-top:16px}.explore-section h3{color:#896116;font-size:16px;margin-bottom:9px}.explore-section .friend-row{background:#fff;border:1px solid #f4ead5;border-radius:12px;padding:12px;margin:8px 0;gap:12px}.explore-section .friend-name strong{color:#29251e}.explore-section .friend-row button{white-space:nowrap;background:linear-gradient(135deg,#c99a32,#e4bd68);color:#fff;padding:9px 13px}@media(max-width:520px){.explore-section .friend-row{align-items:flex-start;flex-wrap:wrap}.explore-section .friend-row .friend-name{flex-basis:100%}.explore-section .friend-row button{margin-left:0}}
-
-/* Traduction multilingue IM-AFRICA */
-.translate-language-label{display:inline-flex;align-items:center;gap:4px;margin-left:auto;padding:5px 8px;border:1px solid #eadbb8;border-radius:18px;background:#fffaf0;color:#8c681d;font-size:12px;white-space:nowrap}
-.translate-language-label select{max-width:105px;border:0;background:transparent;color:#765719;font-size:12px;outline:none}
-.message-translate-btn{display:block;margin:6px 0 0 auto;padding:3px 0;border:0;background:transparent;color:#9b741f;font-size:11px;font-weight:700}
-.message-translation{display:block;margin-top:7px;padding:7px 9px;border-left:2px solid #c99a32;border-radius:0 7px 7px 0;background:#fff9e9;color:#51452d;white-space:pre-wrap;overflow-wrap:anywhere}
-.message-translation-status{font-size:10px;color:#8b7a57;margin-top:4px}
-
-
-
-/* Espace LIVE visible directement sur l'accueil */
-.live-hub{margin:0 0 18px;padding:18px;border:1px solid #efdcae;border-radius:18px;background:linear-gradient(115deg,#fff 0%,#fff8e8 58%,#f6e6c4 100%);box-shadow:0 8px 24px #80601b0d}
-.live-hub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.live-hub-title{display:flex;align-items:center;gap:10px}.live-hub-title h2{font-size:18px;color:#332b1d}.live-hub-title p{font-size:12px;color:#81745d;margin-top:3px}.live-hub-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:20px;background:#fff0ed;color:#b23d32;font-size:11px;font-weight:800}.live-hub-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}.live-hub-main{padding:15px;border-radius:14px;background:#211e19;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}.live-hub-main strong{display:block;font-size:15px}.live-hub-main small{display:block;color:#d5cbb7;font-size:11px;line-height:1.5;margin-top:5px}.live-hub-main button{flex-shrink:0;border:0;border-radius:22px;background:#c99a32;color:#fff;padding:11px 14px;font-weight:800}.live-hub-points{display:grid;grid-template-columns:1fr 1fr;gap:8px}.live-hub-point{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #f0e4ca;border-radius:12px;background:#fff;color:#62563e;font-size:11px;font-weight:700}.live-hub-point span{font-size:17px}@media(max-width:650px){.live-hub{padding:13px;margin-bottom:13px}.live-hub-grid{grid-template-columns:1fr}.live-hub-main{align-items:flex-start}.live-hub-main button{padding:10px 11px;font-size:11px}.live-hub-title h2{font-size:16px}.live-hub-points{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* IM-AFRICA LIVE — interface de diffusion */
-.live-open{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border:0;border-radius:10px;background:linear-gradient(110deg,#fff0ed,#fff8e9);color:#a33a2b;font-weight:800;text-align:left;margin:8px 0;}
-.live-dot{width:9px;height:9px;border-radius:50%;background:#e04436;box-shadow:0 0 0 4px #e0443620;}
-.live-overlay{display:none;position:fixed;inset:0;z-index:4000;background:#090909f5;color:#fff;align-items:center;justify-content:center;padding:14px;}
-.live-shell{width:min(1050px,100%);height:min(760px,94vh);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);background:#171717;border:1px solid #ffffff20;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px #0008;}
-.live-stage{position:relative;min-width:0;background:radial-gradient(circle at 50% 35%,#38332a,#090909 70%);display:flex;align-items:center;justify-content:center;overflow:hidden;}
-.live-stage video{width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1)}
-.live-stage-placeholder{text-align:center;padding:25px;color:#ddd}.live-stage-placeholder .live-big{font-size:60px;margin-bottom:12px}.live-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:2;gap:10px}.live-pill{background:#d63b32;color:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800}.live-viewers{background:#0009;border-radius:20px;padding:7px 12px;font-size:12px}.live-close{border:0;border-radius:50%;width:36px;height:36px;background:#ffffff22;color:#fff;font-size:22px}.live-stage-bottom{position:absolute;bottom:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}.live-stage-bottom button{border:0;border-radius:22px;padding:10px 13px;background:#ffffffdf;color:#242424;font-weight:700}.live-stage-bottom button.primary{background:var(--gold);color:#fff}.live-side{display:flex;flex-direction:column;min-height:0;background:#fff;color:#333}.live-side-head{padding:20px 18px;border-bottom:1px solid #eee}.live-side-head h2{font-size:20px;color:#a87917}.live-side-head p{font-size:12px;color:#888;margin-top:5px}.live-comments{flex:1;overflow:auto;padding:14px 16px}.live-comment{font-size:13px;line-height:1.45;margin-bottom:12px;overflow-wrap:anywhere}.live-comment strong{color:#9b701d;margin-right:5px}.live-comment-form{display:flex;gap:7px;padding:12px;border-top:1px solid #eee}.live-comment-form input{min-width:0;flex:1;border:1px solid #ddd;border-radius:20px;padding:11px}.live-comment-form button{border:0;border-radius:20px;background:var(--gold);color:#fff;padding:0 14px;font-weight:700}.live-disclaimer{padding:10px 14px;background:#fff8e8;color:#775719;font-size:11px;line-height:1.45}.live-controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid #eee}.live-controls button{border:0;border-radius:20px;padding:10px 12px;background:#f4f4f4;color:#444;font-weight:700}.live-controls .live-start{background:#c83d32;color:#fff}.live-controls .live-end{background:#333;color:#fff}.live-status{font-size:12px;color:#777;padding:0 14px 12px;min-height:28px}
-@media(max-width:700px){.live-overlay{padding:0}.live-shell{height:100dvh;width:100%;border-radius:0;grid-template-columns:1fr;grid-template-rows:minmax(42vh,1fr) minmax(0,1fr)}.live-side-head{padding:12px 14px}.live-side-head h2{font-size:17px}.live-stage-bottom{bottom:10px}.live-comments{padding:10px 14px}.live-disclaimer{font-size:10px}}
-
-
-/* ===== IM-AFRICA PREMIUM HOME — inspiration de la première maquette ===== */
-:root{--gold:#c99a32;--gold-dark:#9a701d;--gold-soft:#fff3d5;--ink:#29271f;--paper:#fff;--canvas:#f7f5ef;--line:#eee7d9}
-html{scroll-behavior:smooth}
-body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{height:70px;padding:0 max(18px,calc((100vw - 1380px)/2));background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);box-shadow:0 5px 24px #4a391208;backdrop-filter:blur(16px)}
-.logo{font-size:23px;letter-spacing:-1px;font-weight:850}
-.logo span{color:var(--gold-dark)}
-.search{border:1px solid #eee8dc;background:#f8f7f3;border-radius:24px;padding:12px 18px;transition:.2s}
-.search:focus{background:#fff;border-color:#d8b65e;box-shadow:0 0 0 4px #c99a3218;outline:0}
-.header-actions{gap:10px}
-.header-actions>button:not(#authButton){width:40px;height:40px;border-radius:50%;background:#faf8f2;border:1px solid var(--line);transition:.2s}
-.header-actions>button:not(#authButton):hover{background:var(--gold-soft);transform:translateY(-2px)}
-#authButton{border:0;border-radius:22px;background:linear-gradient(135deg,#b98520,#e0bf70);color:#fff;padding:10px 19px;box-shadow:0 6px 16px #c99a3230}
-.home-hero{max-width:1400px;margin:22px auto 0;border:1px solid #ead9b4;border-radius:24px;overflow:hidden;background:linear-gradient(115deg,#fff 0%,#fffaf0 53%,#f0dfbd 100%);box-shadow:0 12px 34px #4937120b}
-.home-hero-inner{padding:34px 38px}
-.home-eyebrow{color:#99701f;letter-spacing:1.5px;font-size:11px;font-weight:800}
-.home-hero h1{color:#29271f;font-size:clamp(27px,4vw,43px);letter-spacing:-1.4px}
-.home-hero h1 em{color:#b38326;font-style:normal}
-.home-hero p{color:#716b5d;max-width:580px;line-height:1.7}
-.home-hero-actions button{border-radius:24px;padding:11px 20px}
-.container{max-width:1400px;margin:23px auto;grid-template-columns:225px minmax(0,660px) 285px;gap:22px}
-.menu,.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:17px;box-shadow:0 8px 27px #352b1808}
-.menu-item{padding:12px 13px;border-radius:12px;color:#5e594e;font-size:14px;transition:.18s}
-.menu-item.active{background:linear-gradient(100deg,#fff1ce,#fffaf0);color:#896116;box-shadow:inset 3px 0 var(--gold)}
-.menu-item:hover{background:#fff8e8;transform:translateX(2px)}
-.live-open{margin:8px 0;padding:12px 13px;border:1px solid #f0dfbc;border-radius:13px;background:linear-gradient(110deg,#fff4e9,#fff9ee);color:#a43d31;transition:.2s}
-.live-open:hover{transform:translateY(-2px);box-shadow:0 7px 16px #a43d3115}
-.premium{border:1px solid #ead9b4;border-radius:17px;background:linear-gradient(145deg,#fffdf8,#fff0cf);padding:17px}
-.premium h2{color:#98701e}
-.live-hub{margin:0 0 18px;padding:19px;border:1px solid #ead9b4;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#fff9ec 58%,#f4e4c5 100%);box-shadow:0 9px 26px #4937120b}
-.live-hub-title h2{color:#8d671e;letter-spacing:.2px}
-.live-hub-badge{border-radius:20px;background:#fff0ed;color:#b33d32;padding:7px 12px}
-.live-hub-main button{border:0;border-radius:22px;background:linear-gradient(135deg,#b98520,#e0bf70);color:#fff;padding:10px 17px}
-.live-hub-point{color:#6c6250}
-.stories{gap:13px;padding:4px 3px 16px;scrollbar-width:thin;scrollbar-color:#dfc98f transparent}
-.story{min-width:112px;height:166px;border-radius:17px;box-shadow:0 6px 17px #30230d16;transition:transform .2s,box-shadow .2s}
-.story:hover{transform:translateY(-4px);box-shadow:0 12px 24px #30230d20}
-.story-create{background:linear-gradient(160deg,#fffdf8,#fff0ce);border:1px dashed #d7b45b;color:#89651e}
-.composer{margin:12px 0 20px;padding:20px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 8px 26px #352b1808}
-.composer h3{color:#343027}
-.composer textarea{min-height:82px;padding:15px;border:1px solid #eee9df;border-radius:15px;background:#faf9f6;resize:vertical}
-.composer textarea:focus{outline:0;border-color:#d8b65e;box-shadow:0 0 0 3px #c99a3218}
-.action-btn{border:1px solid #eee1c5;background:#fffaf0;border-radius:22px;padding:10px 15px}
-.action-btn:hover{background:#fff1d1}
-.publish{border:0;border-radius:22px;background:linear-gradient(135deg,#b98520,#e0bf70);color:#fff;padding:11px 24px;box-shadow:0 5px 14px #c99a322b}
-#feedMessage{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px}
-#feed .post{border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 8px 27px #352b1808;overflow:hidden}
-#feed .post-header{padding:18px 20px}
-#feed .post-header .avatar{width:48px;height:48px}
-#feed .post-text{line-height:1.7;color:#37342d}
-#feed .post-actions{border-top:1px solid #f1eee7}
-#feed .post-actions button{border-radius:12px;transition:.18s}
-#feed .post-actions button:hover{background:#fff4d9;color:#8d671e}
-.rightbar .card h3{color:#4b4436}
-.suggestion button{border:1px solid #eddfbd;border-radius:20px;background:#fff7e6;color:#89651e;padding:8px 12px}
-.trend{border-bottom:1px solid #f1eee7;padding:12px 2px}
-.mobile-nav{background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -5px 24px #352b180c;backdrop-filter:blur(14px)}
-.mobile-nav button{border-radius:13px}
-.mobile-nav button.active{background:#fff2d3;color:#91691d}
-footer{color:#8b8578;padding-bottom:100px}
-button:focus-visible,a:focus-visible{outline:3px solid #d8b65e;outline-offset:3px}
-@media(max-width:950px){.container{grid-template-columns:190px minmax(0,1fr);gap:15px}.rightbar{display:none}}
-@media(max-width:650px){
- header{height:60px;padding:0 10px;gap:7px}
- .logo{font-size:16px;letter-spacing:-.5px}
- .search{width:32%;padding:9px 10px}
- .header-actions{gap:5px}
- .header-actions>button:not(#authButton){width:33px;height:33px;font-size:15px}
- #authButton{padding:8px 10px;font-size:11px}
- .home-hero{margin:12px 10px 0;border-radius:18px}
- .home-hero-inner{padding:22px 18px}
- .container{display:block;margin:13px auto;padding:0 10px}
- .sidebar{display:none}
- .stories{gap:10px}
- .story{min-width:91px;height:137px;border-radius:14px}
- .live-hub{padding:15px;border-radius:17px}
- .composer{padding:15px;border-radius:17px}
- #feed .post{border-radius:16px}
- .mobile-nav{position:fixed;z-index:3000;left:8px;right:8px;bottom:8px;border:1px solid var(--line);border-radius:18px;padding:7px 3px;box-shadow:0 8px 30px #0002}
- footer{padding-bottom:110px}
-}
-
-
-/* ===== IM-AFRICA — direction artistique inspirée de la maquette fournie =====
-   Blanc lumineux, or chaud, stories circulaires, cartes photo et navigation flottante.
-*/
-:root{
- --gold:#c79a43;--gold2:#e2c27d;--gold-pale:#fbf2df;
- --ink:#24231f;--muted:#85827b;--line:#eeeae2;--surface:#fff;
- --page:#f6f5f2;--shadow:0 10px 30px rgba(44,36,22,.07)
-}
-body{background:var(--page);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{height:68px;padding:0 max(18px,calc((100vw - 1320px)/2));background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(30,25,15,.035);backdrop-filter:blur(16px)}
-.logo{font-size:23px;letter-spacing:-1px;color:#bd8d32;font-weight:850}
-.logo span{color:#282722}
-.search{background:#f4f3ef;border:1px solid #efede7;border-radius:24px;padding:11px 17px}
+/* IM-AFRICA — harmonisation profil avec la maquette blanc & or */
+:root{--im-gold:#c79a43;--im-gold-soft:#fbf2df;--im-line:#eeeae2;--im-page:#f6f5f2}
+body{background:var(--im-page);color:#292820;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--im-line);box-shadow:0 4px 18px rgba(30,25,15,.035);backdrop-filter:blur(15px)}
+.logo{color:#bd8d32;letter-spacing:-1px;font-weight:850}
+.logo span{color:#292820}
+.search{background:#f4f3ef;border:1px solid #efede7;border-radius:24px}
 .search:focus{background:#fff;border-color:#d7b66f;box-shadow:0 0 0 4px rgba(199,154,67,.13)}
-.header-actions{gap:9px}
-.header-actions>button:not(#authButton){width:39px;height:39px;border:1px solid #efede7;border-radius:50%;background:#faf9f6;color:#5c5548}
-.header-actions>button:not(#authButton):hover{background:var(--gold-pale);color:#936b24}
-#authButton{border:0;border-radius:22px;background:linear-gradient(135deg,#bd8d32,#dfc17d);box-shadow:0 5px 14px rgba(199,154,67,.25)}
-.container{max-width:1320px;margin:22px auto;grid-template-columns:220px minmax(0,650px) 270px;gap:20px}
-.menu,.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-.menu{padding:13px}
-.menu-item{padding:12px 13px;border-radius:12px;color:#5c594f;font-size:14px;font-weight:600}
-.menu-item.active{background:#fbf1dc;color:#8d6724;box-shadow:inset 3px 0 var(--gold)}
-.menu-item:hover{background:#fcf7ed}
-.live-open{width:100%;text-align:left;padding:12px 13px;border-radius:12px;border:1px solid #f0dfc2;background:linear-gradient(100deg,#fff4e9,#fffaf2);color:#a44236}
-.live-hub{padding:17px;border:1px solid #eadfc9;border-radius:19px;background:linear-gradient(115deg,#fff 0%,#fffaf0 68%,#f5e7ca 100%);box-shadow:var(--shadow);margin-bottom:17px}
-.live-hub-title h2{color:#9b742e;font-size:18px}
-.live-hub-title p{color:#81796b}
-.live-hub-badge{background:#fff0ed;color:#b84236;border-radius:18px;padding:7px 11px}
-.live-hub-main{border:1px solid #f0e3ca;border-radius:15px;background:rgba(255,255,255,.78);padding:14px}
-.live-hub-main button{background:linear-gradient(135deg,#bd8d32,#dfc17d);border:0;border-radius:22px;color:white;padding:10px 16px}
-.live-hub-point{color:#6f685a}
-.stories{gap:15px;padding:5px 3px 17px;align-items:flex-start}
-.story{min-width:76px;width:76px;height:76px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#d6aa58,#f1dfb6,#b9862d);box-shadow:none;position:relative;display:flex;align-items:center;justify-content:center}
-.story img{position:relative;inset:auto;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff}
-.story strong{position:absolute;top:83px;left:-10px;right:-10px;text-align:center;color:#5b574f;text-shadow:none;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.story-create{background:#fff;border:1.5px dashed #d4b36e;color:#98712b}
-.story-create span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
-.story-create b{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#f7ecd5;color:#9b742e;font-size:22px}
-.composer{margin:6px 0 18px;padding:17px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow)}
-.composer h3{font-size:15px;color:#3a382f}
-.composer textarea{min-height:66px;border-radius:15px;background:#f7f6f2;border:1px solid #f0eee8;padding:14px}
-.action-btn{background:#faf5e9;border:1px solid #f0e6d1;color:#8e6b2b;border-radius:22px;padding:9px 14px}
-.publish{background:linear-gradient(135deg,#bd8d32,#dfc17d);border:0;border-radius:22px;padding:10px 23px;box-shadow:0 5px 13px #c79a4330}
-#feedMessage{border:1px solid var(--line);border-radius:13px;background:white;padding:12px}
-#feed .post{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);margin-bottom:18px}
-#feed .post-header{padding:16px 18px}
-#feed .post-header .avatar{width:44px;height:44px;border:2px solid #f1dfb9}
-#feed .post-text{font-size:14px;color:#3d3a33;line-height:1.65}
-#feed .post-image{max-height:520px;object-fit:cover}
-#feed .post-stats{border-bottom:1px solid #f0eee9;color:#8a857b}
-#feed .post-actions{padding:12px 5px}
-#feed .post-actions button{font-size:13px;color:#6e695f;border-radius:12px;padding:8px}
-#feed .post-actions button:hover{background:#fbf3e3;color:#98712b}
-.rightbar .card{padding:16px}
-.rightbar .card h3{font-size:14px;color:#403c33}
-.suggestion button{background:#fbf2df;border:1px solid #eee0c2;color:#8c6928;border-radius:20px}
-.mobile-nav{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:12px;width:min(520px,calc(100% - 24px));padding:8px 9px;background:rgba(255,255,255,.94);border:1px solid #eee8dc;border-radius:25px;box-shadow:0 8px 30px rgba(35,29,18,.18);backdrop-filter:blur(16px)}
-.mobile-nav button{border-radius:50%;min-width:42px;min-height:42px}
-.mobile-nav button.active{background:#f8edd5;color:#936b24}
-@media(max-width:950px){.container{grid-template-columns:190px minmax(0,1fr);gap:14px}.rightbar{display:none}}
-@media(max-width:650px){
- body{background:#f7f6f3}
- header{height:58px;padding:0 10px}
- .logo{font-size:16px}
- .search{width:31%;padding:8px 10px;font-size:12px}
- .header-actions{gap:4px}
- .header-actions>button:not(#authButton){width:32px;height:32px;font-size:15px}
- #authButton{padding:7px 9px;font-size:11px}
- .container{display:block;margin:12px auto;padding:0 10px}
- .sidebar,.rightbar{display:none}
- .live-hub{padding:13px;border-radius:16px;margin-bottom:14px}
- .live-hub-title h2{font-size:16px}
- .live-hub-main{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
- .live-hub-main button{margin-left:auto}
- .stories{gap:13px;padding:5px 3px 20px;margin-bottom:2px}
- .story{width:65px;min-width:65px;height:65px}
- .story strong{top:70px;font-size:10px}
- .composer{padding:14px;border-radius:16px;margin-top:8px}
- #feed .post{border-radius:16px}
- #feed .post-header{padding:13px}
- #feed .post-image{max-height:440px}
- .mobile-nav{bottom:8px;width:calc(100% - 18px);border-radius:22px;padding:6px}
- .mobile-nav button{min-width:38px;min-height:38px}
- footer{padding-bottom:100px}
-}
-
-
-/* ===== IM-AFRICA HOME REDESIGN — photo-led, premium and mobile-first ===== */
-:root{--im-gold:#c99a32;--im-gold2:#e5c77f;--im-ink:#25251f;--im-bg:#f7f6f2;--im-line:#eee9df}
-body{background:var(--im-bg);color:var(--im-ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{height:72px;padding:0 max(14px,calc((100vw - 1380px)/2));background:rgba(255,255,255,.97);border-bottom:1px solid var(--im-line);box-shadow:0 4px 20px #33260d09;backdrop-filter:blur(14px)}
-.logo{font-size:22px;font-weight:850;letter-spacing:-1px;color:#292820}
-.logo span{color:#b98522}
-.search{background:#f6f5f1;border:1px solid #eeeae2;border-radius:24px;padding:11px 17px}
-.header-actions{gap:9px}
-.header-actions>button{border-radius:50%;transition:.2s}
-.header-actions>button:hover{transform:translateY(-2px);background:#fff4d9}
-.home-hero{max-width:1380px;margin:22px auto 0;border:1px solid #ead9b4;border-radius:25px;overflow:hidden;background:linear-gradient(115deg,#fff 0%,#fffaf0 55%,#f0dfbd 100%);box-shadow:0 14px 36px #4937120d}
-.home-hero-inner{display:grid;grid-template-columns:1fr .88fr;align-items:center;gap:24px;padding:26px 30px 20px}
-.home-hero-copy{padding:12px 8px}
-.home-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:20px;background:#fff2d4;color:#946b20;font-size:11px;font-weight:800;letter-spacing:1px}
-.home-hero h1{font-size:clamp(28px,3.5vw,43px);line-height:1.12;letter-spacing:-1.5px;margin:16px 0 12px;color:#27251f}
-.home-hero h1 em{font-style:normal;color:#b78320}
-.home-hero p{font-size:15px;line-height:1.65;color:#716b60;max-width:500px}
-.home-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:21px}
-.home-hero-actions button{border:0;border-radius:24px;padding:12px 17px;background:linear-gradient(135deg,#bd8b25,#dfbd70);color:#fff;font-weight:750;box-shadow:0 6px 15px #c99a3230}
-.home-hero-actions .home-secondary{background:#fff;border:1px solid #ead9b4;color:#8b651e;box-shadow:none}
-.home-hero-visual{height:235px;position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(140deg,#e8d3a6,#c18e32 48%,#5b4b31);box-shadow:0 12px 25px #6b4b1d25}
-.home-hero-photo{position:absolute;inset:0;background:linear-gradient(0deg,#211a0db8,transparent 62%),radial-gradient(circle at 72% 25%,#f7e6c0aa,transparent 28%),linear-gradient(135deg,#e8d4a9,#c4933d 55%,#59482d)}
-.home-hero-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.home-hero-photo-caption{position:absolute;left:16px;right:16px;bottom:15px;display:flex;align-items:center;gap:10px;color:#fff}
-.home-hero-photo-caption>span{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#ffffff28;border:1px solid #ffffff66}
-.home-hero-photo-caption strong,.home-hero-photo-caption small{display:block}
-.home-hero-photo-caption small{font-size:11px;color:#fff9;margin-top:3px}
-.home-tagline{padding:0 30px 15px;color:#9b7a3c;font-size:10px;font-weight:800;letter-spacing:2px}
-.container{max-width:1380px;margin:22px auto;grid-template-columns:225px minmax(0,680px) 280px;gap:22px}
-.menu,.card{background:#fff;border:1px solid var(--im-line);border-radius:18px;box-shadow:0 8px 25px #352b1808}
-.menu{padding:13px}
-.menu-item{padding:12px 13px;border-radius:12px;color:#5c594f;font-size:14px}
+.menu,.card,.profile-card,.profile-section,.profile-box{background:#fff;border:1px solid var(--im-line);border-radius:19px;box-shadow:0 10px 30px rgba(44,36,22,.055)}
+.menu-item{border-radius:12px;color:#5c594f}
 .menu-item.active{background:#fbf1dc;color:#8d6724;box-shadow:inset 3px 0 var(--im-gold)}
-.live-open{border:1px solid #f0dfc2!important;border-radius:12px!important;background:#fff7eb!important;color:#a44236!important;padding:12px!important}
-.live-hub{border:1px solid #eadfc9;border-radius:19px;background:linear-gradient(115deg,#fff,#fff9ec 70%,#f3e4c6);box-shadow:0 8px 25px #352b1808}
-.live-hub-main{background:linear-gradient(125deg,#332b1d,#69502a)!important;border-radius:15px}
-.live-hub-main button{background:linear-gradient(135deg,#bd8b25,#dfbd70)!important;border-radius:22px}
-.stories{gap:14px;padding:7px 3px 20px;align-items:flex-start}
-.story{min-width:76px;width:76px;height:76px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#c99a32,#f0d99e,#a97820);box-shadow:none;display:flex;align-items:center;justify-content:center;position:relative}
-.story img{position:relative;inset:auto;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid white}
-.story strong{position:absolute;top:82px;left:-12px;right:-12px;text-align:center;color:#5b574f;text-shadow:none;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.story-create{background:#fff;border:1.5px dashed #d2ad5d;color:#98712b}
-.story-create span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
-.story-create b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f8edd6;color:#98712b;font-size:23px}
-.composer{background:#fff;border:1px solid var(--im-line);border-radius:19px;padding:18px;box-shadow:0 8px 25px #352b1808}
-.composer h3{font-size:17px;color:#302e27}
-.composer textarea{background:#f6f5f2;border:1px solid #efede7;border-radius:16px;min-height:72px;padding:15px}
-.action-btn{border:1px solid #eee0c2;background:#fff7e7;color:#8d6828;border-radius:22px;padding:10px 15px}
-.publish{background:linear-gradient(135deg,#bd8b25,#dfbd70);border-radius:22px;padding:11px 23px;box-shadow:0 5px 13px #c99a3230}
-.post{border:1px solid var(--im-line);border-radius:19px;box-shadow:0 8px 25px #352b1808;overflow:hidden}
-.post-header{padding:16px 18px}
-.post-text{line-height:1.7}
-.post img{max-width:100%}
-.mobile-nav{background:rgba(255,255,255,.96);border-top:1px solid var(--im-line);box-shadow:0 -5px 24px #352b180d;backdrop-filter:blur(14px)}
-.mobile-nav button.active{color:#a87920}
-@media(max-width:950px){.container{grid-template-columns:190px minmax(0,1fr);gap:14px}.rightbar{display:none}}
-@media(max-width:650px){
- header{height:62px;padding:0 10px;gap:7px}
- .logo{font-size:16px;letter-spacing:-.6px}
- .search{width:30%;padding:9px 10px;font-size:12px}
- .header-actions{gap:4px}
- .header-actions>button{font-size:16px}
- .home-hero{margin:12px 10px 0;border-radius:19px}
- .home-hero-inner{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:17px}
- .home-hero-copy{padding:2px}
- .home-eyebrow{font-size:9px}
- .home-hero h1{font-size:29px;margin:12px 0 8px}
- .home-hero p{font-size:13px}
- .home-hero-actions{margin-top:14px}
- .home-hero-actions button{font-size:12px;padding:10px 13px}
- .home-hero-visual{height:175px;border-radius:15px}
- .home-tagline{padding:0 17px 13px;font-size:9px}
- .container{display:block;margin:13px auto;padding:0 10px}
- .sidebar,.rightbar{display:none}
- .live-hub{padding:13px;border-radius:16px;margin-bottom:14px}
- .live-hub-grid{grid-template-columns:1fr}
- .live-hub-points{display:none}
- .stories{gap:13px;padding:6px 3px 20px;margin-bottom:1px}
- .story{width:65px;min-width:65px;height:65px}
- .story strong{top:70px;font-size:10px}
- .composer{padding:14px;border-radius:16px;margin-top:7px}
- .composer h3{font-size:16px}
- .composer-actions{gap:7px}
- .action-btn,.publish{padding:10px 12px;font-size:12px}
- .post{border-radius:16px;margin-bottom:14px}
- .mobile-nav{position:fixed;left:8px;right:8px;bottom:8px;width:auto;transform:none;border:1px solid var(--im-line);border-radius:22px;height:58px}
- footer{padding-bottom:100px}
-}
+button{transition:background .18s,border-color .18s,transform .18s}
+button:focus-visible,a:focus-visible{outline:3px solid #d7b66f;outline-offset:3px}
+button.primary,.primary-btn,.follow-btn,.save-btn{background:linear-gradient(135deg,#bd8d32,#dfc17d);border:0;color:#fff;border-radius:22px;box-shadow:0 5px 14px rgba(199,154,67,.2)}
+button.secondary,.secondary-btn{background:#fbf5e9;border:1px solid #eee0c2;color:#8c6928;border-radius:22px}
+.profile-cover{border-radius:20px 20px 0 0;overflow:hidden}
+.profile-avatar{border:4px solid #fff;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.profile-tabs button.active{color:#936b24;border-bottom:2px solid var(--im-gold)}
+.post,.publication,.profile-post{background:#fff;border:1px solid var(--im-line);border-radius:18px;box-shadow:0 8px 26px rgba(44,36,22,.05);overflow:hidden}
+.post-actions button:hover,.profile-tabs button:hover{background:#fbf2df;color:#8c6928}
+@media(max-width:650px){body{background:#f7f6f3}.profile-cover{border-radius:16px 16px 0 0}.post,.publication,.profile-post{border-radius:15px}}
 
 
-/* ===== IM-AFRICA HOME — inspired by the central phone in the approved mockup ===== */
-:root{--gold:#c99a32;--gold-dark:#9a6f19;--gold-pale:#fbf2dc;--ink:#24231f;--muted:#77746d;--line:#ece8df;--paper:#f7f7f5}
-body{background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-header{height:68px;padding:0 max(14px,calc((100vw - 1280px)/2));background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 14px #00000008;gap:16px}
-.logo{font-size:22px;font-weight:850;letter-spacing:-1px;color:#24231f;white-space:nowrap}
-.logo span{color:var(--gold-dark)}
-.search{max-width:360px;background:#f3f3f1;border:1px solid #efeee9;border-radius:24px;padding:11px 16px}
-.header-actions{gap:10px}
-.header-actions>button{border:0;border-radius:50%;background:#f7f6f2;min-width:40px;height:40px}
-#authButton{border-radius:22px!important;background:var(--gold)!important;color:white!important;padding:10px 18px}
-.home-hero{display:none!important}
-.container{max-width:1280px;margin:18px auto;grid-template-columns:210px minmax(0,650px) 260px;gap:18px}
-.menu,.card,.premium{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 20px #28200d08}
-.menu{padding:11px}
-.menu-item{padding:11px 12px;border-radius:11px;color:#514f49;font-size:13px}
-.menu-item.active{background:var(--gold-pale);color:var(--gold-dark);box-shadow:inset 3px 0 var(--gold)}
-.live-open{width:100%;text-align:left;border:1px solid #f0dfbf!important;border-radius:11px!important;background:#fff8e9!important;color:#a03c32!important;padding:11px!important;font-weight:700}
-.live-hub{margin:0 0 15px;padding:11px 13px;border:1px solid #eee3cd;border-radius:15px;background:linear-gradient(100deg,#fff,#fff9ec);box-shadow:0 4px 15px #34270e08}
-.live-hub-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.live-hub-title{gap:9px}
-.live-hub-title h2{font-size:14px;margin:0;color:#765719}
-.live-hub-title p{font-size:11px;margin:3px 0 0;color:#888174}
-.live-hub-badge{font-size:10px;padding:5px 8px;border-radius:20px}
-.live-hub-grid{display:flex;align-items:center;gap:10px;margin-top:9px}
-.live-hub-main{flex:1;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;background:#fff;border:1px solid #f0e8d8}
-.live-hub-main strong{font-size:12px}
-.live-hub-main small{font-size:10px;display:block;color:#888;margin-top:2px}
-.live-hub-main button{white-space:nowrap;border:0;border-radius:18px;background:var(--gold);color:#fff;padding:8px 11px;font-size:11px;font-weight:700}
-.live-hub-points{display:none!important}
-.stories{display:flex;gap:13px;align-items:flex-start;overflow-x:auto;padding:9px 4px 20px;margin:0 0 7px;scrollbar-width:none}
-.stories::-webkit-scrollbar{display:none}
-.story{width:66px;min-width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#bd8b25,#f0d99e,#bd8b25);box-shadow:none;position:relative;display:flex;align-items:center;justify-content:center}
-.story img{position:relative;inset:auto;width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #fff}
-.story strong{position:absolute;top:71px;left:-10px;right:-10px;text-align:center;color:#55534d;text-shadow:none;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.story-create{background:#fff;border:2px solid #d8b55e;color:#98701f}
-.story-create span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
-.story-create b{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#f8eed6;color:#98701f;font-size:22px}
-.composer{margin:3px 0 13px;padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 16px #28200d08}
-.composer h3{font-size:15px;margin:0 0 10px;color:#34322c}
-.composer textarea{width:100%;min-height:48px;max-height:110px;resize:vertical;border:1px solid #efeee9;border-radius:24px;background:#f3f3f2;padding:13px 17px;font-size:13px}
-.composer-actions{display:flex;align-items:center;gap:8px;margin-top:9px}
-.action-btn{border:1px solid #f0e3c6;border-radius:20px;background:#fff8e9;color:#88651f;padding:8px 12px;font-size:12px;font-weight:650}
-.publish{margin-left:auto;border:0;border-radius:20px;background:var(--gold);color:#fff;padding:9px 19px;font-size:12px;font-weight:750}
-.composer>small{display:none!important}
-#feedMessage{margin:12px 0;padding:8px 10px;background:transparent;border:0;color:#89867f;font-size:12px}
-#feed{display:flex;flex-direction:column;gap:12px}
-#feed .post{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px #28200d08;overflow:hidden}
-#feed .post-header{display:flex;align-items:center;gap:10px;padding:12px 14px}
-#feed .post-header .avatar{width:40px;height:40px;flex:0 0 40px;border:2px solid #f0dfb8}
-#feed .post-header strong{font-size:13px}
-#feed .post-header small{font-size:10px;color:#888}
-#feed .post-text{padding:0 14px 10px;font-size:13px;line-height:1.55;color:#34332e}
-#feed .post-image{display:block;width:calc(100% - 16px);max-height:430px;object-fit:cover;margin:0 8px;border-radius:12px}
-#feed .post-stats{margin:9px 13px 0;padding:8px 0;border-bottom:1px solid #f0eee9;color:#777;font-size:11px}
-#feed .post-actions{display:flex;justify-content:space-around;padding:5px 8px 8px}
-#feed .post-actions button{flex:1;border:0;border-radius:9px;background:transparent;color:#615e57;font-size:12px;padding:9px 4px}
-#feed .post-actions button:hover{background:#fbf3e3;color:#906b22}
-#feed .comment-box{padding:8px 12px}
-.rightbar .card{padding:14px}
-.mobile-nav{position:fixed;z-index:3000;left:50%;transform:translateX(-50%);bottom:8px;width:min(520px,calc(100% - 18px));height:60px;padding:5px 9px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:22px;box-shadow:0 5px 25px #211a1020;backdrop-filter:blur(15px)}
-.mobile-nav button{min-width:42px;min-height:42px;border-radius:50%}
-.mobile-nav button.active{background:#fbf0d8;color:#966d1c}
-@media(max-width:950px){.container{grid-template-columns:180px minmax(0,1fr);gap:12px}.rightbar{display:none}}
-@media(max-width:650px){
- header{height:59px;padding:0 9px;gap:6px}
- .logo{font-size:16px;letter-spacing:-.7px}
- .search{width:28%;min-width:80px;padding:8px 10px;font-size:11px}
- .header-actions{gap:3px}
- .header-actions>button{min-width:33px;height:33px;font-size:15px}
- #authButton{padding:7px 10px!important;font-size:11px}
- .container{display:block;margin:9px auto;padding:0 9px}
- .sidebar,.rightbar{display:none}
- .live-hub{padding:9px 10px;margin-bottom:8px;border-radius:13px}
- .live-hub-title h2{font-size:12px}
- .live-hub-title p{font-size:9px}
- .live-hub-main{margin-top:7px;padding:7px 9px}
- .live-hub-main strong{font-size:11px}
- .live-hub-main small{display:none}
- .live-hub-main button{font-size:10px;padding:7px 9px}
- .stories{gap:11px;padding:8px 2px 18px;margin-bottom:3px}
- .story{width:59px;min-width:59px;height:59px}
- .story strong{top:64px;font-size:9px}
- .composer{padding:11px 12px;margin:1px 0 10px;border-radius:14px}
- .composer h3{font-size:14px;margin-bottom:8px}
- .composer textarea{min-height:43px;padding:11px 14px;font-size:12px}
- .composer-actions{gap:6px;margin-top:7px}
- .action-btn{font-size:11px;padding:8px 9px}
- .publish{font-size:11px;padding:8px 15px}
- #feedMessage{font-size:11px;margin:8px 0;padding:5px}
- #feed{gap:10px}
- #feed .post{border-radius:14px}
- #feed .post-header{padding:10px 11px}
- #feed .post-text{font-size:13px;padding:0 11px 8px}
- #feed .post-image{width:calc(100% - 12px);margin:0 6px;border-radius:10px;max-height:380px}
- #feed .post-actions button{font-size:11px}
- .mobile-nav{height:56px;bottom:6px;width:calc(100% - 14px);padding:4px}
- footer{padding-bottom:90px}
+/* IM-AFRICA — profil membre premium, couverture, statistiques et galerie */
+.friends-overlay:has(#profileContent){background:rgba(18,16,12,.58);backdrop-filter:blur(5px)}
+.friends-panel:has(#profileContent){width:min(560px,calc(100% - 24px));max-height:91vh;overflow:auto;background:#fff;border:1px solid #eee6d6;border-radius:25px;box-shadow:0 24px 75px #0004}
+#profileContent{padding:0 22px 24px!important;text-align:center;background:#fff!important}
+#profileContent .profile-cover{height:170px;margin:0 -22px 0!important;border-radius:0!important;overflow:hidden;position:relative;background:linear-gradient(120deg,#b98422,#e8c777 48%,#f8ecd0)!important}
+#profileContent .profile-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#3d2c0d55,transparent 70%),radial-gradient(ellipse at 78% 20%,#fff8 0,transparent 32%)}
+#profileContent .profile-cover:after{content:"🌍";position:absolute;right:24px;top:18px;font-size:68px;opacity:.17}
+#profileContent .profile-avatar{width:116px;height:116px;margin-top:-58px;position:relative;z-index:1;border:5px solid #fff;border-radius:50%;object-fit:cover;background:#f2dfb5;box-shadow:0 5px 20px #0002}
+#profileContent .profile-name{font-size:24px;font-weight:800;letter-spacing:-.6px;margin:12px 0 4px;color:#24231f}
+#profileContent .profile-subtitle{font-size:13px;color:#817b70;margin:0 0 14px}
+#profileContent .profile-badge{display:inline-flex;align-items:center;padding:7px 12px;border-radius:22px;background:#fff7e5;border:1px solid #efdfbd;color:#90691f;font-size:11px;font-weight:750}
+#profileContent .profile-divider{height:1px;background:#eee9df;margin:18px 0 14px}
+#profileContent .profile-stats{display:flex;justify-content:center;gap:0;margin:0 auto 18px;max-width:360px}
+#profileContent .profile-stat{flex:1;display:flex;flex-direction:column;gap:3px;border-right:1px solid #eee9df}
+#profileContent .profile-stat:last-child{border-right:0}
+#profileContent .profile-stat strong{font-size:20px;color:#28251f}
+#profileContent .profile-stat span{font-size:11px;color:#8b857a}
+#profileContent .profile-gallery-title{text-align:left;font-size:14px;font-weight:800;color:#39362e;margin:18px 0 10px}
+#profileContent .profile-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:left}
+#profileContent .profile-gallery-tile{min-width:0;border-radius:11px;overflow:hidden;background:#f7f5f0;border:1px solid #eee9df}
+#profileContent .profile-gallery-tile img,#profileContent .profile-gallery-placeholder{display:block;width:100%;height:112px;object-fit:cover}
+#profileContent .profile-gallery-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#f7ecd4,#d9b96f);font-size:28px;color:#fff}
+#profileContent .profile-gallery-tile p{font-size:10px;line-height:1.35;color:#6f6a60;padding:6px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#profileContent .profile-gallery-empty{display:block;padding:22px;text-align:center;color:#8b857a;font-size:12px;background:#f8f7f4;border-radius:12px}
+#profileContent .profile-actions{display:flex;gap:9px;margin-top:19px;justify-content:center}
+#profileContent .profile-actions button{flex:1;max-width:230px;border-radius:24px;padding:12px 14px;font-size:12px;font-weight:750}
+#profileContent .profile-actions .profile-primary{background:linear-gradient(135deg,#bd8b25,#dfbd70);color:#fff;border:0;box-shadow:0 5px 13px #c99a3230}
+#profileContent .profile-actions .profile-secondary{background:#fff8e9;color:#8d6828;border:1px solid #eddfc2}
+.friends-panel:has(#profileContent)>.friends-close{position:absolute;z-index:4;right:14px;top:14px;width:36px;height:36px;border:1px solid #ffffff80;border-radius:50%;background:#ffffffdf;color:#59451d}
+@media(max-width:600px){
+ .friends-overlay:has(#profileContent){align-items:flex-end;padding:0}
+ .friends-panel:has(#profileContent){width:100%;max-height:92vh;border-radius:24px 24px 0 0}
+ #profileContent .profile-cover{height:145px}
+ #profileContent .profile-gallery-tile img,#profileContent .profile-gallery-placeholder{height:100px}
+ #profileContent .profile-actions{padding-bottom:5px}
 }
 
 </style>
 </head><body>
-<header><div class="logo">🌍 IM’<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
-<section class="home-hero" aria-label="Bienvenue sur IM-AFRICA"><div class="home-hero-inner"><div class="home-hero-copy"><span class="home-eyebrow">🌍 LE MONDE À PORTÉE DE CONNEXION</span><h1>Bienvenue sur <em>IM’AFRICA</em></h1><p>Partagez vos idées, découvrez de nouvelles cultures et rapprochez les communautés.</p><div class="home-hero-actions"><button type="button" onclick="document.getElementById('postInput').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('postInput').focus()">＋ Créer une publication</button><button type="button" class="home-secondary" onclick="openFriends()">👥 Découvrir des membres</button></div></div><div class="home-hero-visual" aria-label="Découvrir la communauté IM-AFRICA"><div class="home-hero-photo"></div><div class="home-hero-photo-caption"><span>🌍</span><div><strong>Une Afrique connectée</strong><small>Partageons nos histoires et nos talents</small></div></div></div></div><div class="home-tagline">ONE WORLD <span>·</span> ONE CONNECTION</div></section>
-
-<div class="container"><aside class="sidebar"><div class="menu"><div class="menu-item active">🏠 Accueil</div><div class="menu-item" onclick="openFriends()">👥 Amis</div><div class="menu-item">👨‍👩‍👧 Groupes</div><div class="menu-item">📄 Pages</div><div class="menu-item">▶️ Vidéos</div><button class="live-open" type="button" onclick="openLiveStudio()"><span class="live-dot"></span> 🔴 IM-AFRICA LIVE</button><div class="menu-item">🛍️ Marketplace</div><div class="menu-item" onclick="openMessenger()">💬 Messenger</div><div class="menu-item" onclick="openFriendNotifications()">🔔 Notifications</div><div class="menu-item">📅 Événements</div><div class="menu-item">⚙️ Paramètres</div></div><div class="premium"><h3>👑 IM'AFRICA</h3><h2>Premium</h2><p>Une nouvelle expérience sociale.</p><button>Découvrir</button></div></aside>
-<main><section class="live-hub" aria-label="Espace IM-AFRICA LIVE"><div class="live-hub-head"><div class="live-hub-title"><span style="font-size:27px">🎥</span><div><h2>IM-AFRICA LIVE</h2><p>Votre espace dédié aux diffusions en direct</p></div></div><span class="live-hub-badge"><i class="live-dot"></i> LIVE</span></div><div class="live-hub-grid"><div class="live-hub-main"><div><strong>Partagez un moment en direct</strong><small>Préparez votre caméra, votre micro et votre espace de discussion.</small></div><button type="button" onclick="openLiveStudio()">Ouvrir le studio →</button></div><div class="live-hub-points"><div class="live-hub-point"><span>📷</span> Caméra et micro</div><div class="live-hub-point"><span>💬</span> Espace commentaires</div><div class="live-hub-point"><span>❤️</span> Réactions en direct</div><div class="live-hub-point"><span>🌍</span> Communauté</div></div></div></section><div class="stories" id="stories"><button class="story story-create" type="button" onclick="openStoryCreator()"><span><b>＋</b>Créer une story</span></button></div>
+<header><div class="logo">🌍 IM'<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
+<div class="container"><aside class="sidebar"><div class="menu"><div class="menu-item active">🏠 Accueil</div><div class="menu-item" onclick="openFriends()">👥 Amis</div><div class="menu-item">👨‍👩‍👧 Groupes</div><div class="menu-item">📄 Pages</div><div class="menu-item">▶️ Vidéos</div><div class="menu-item">🛍️ Marketplace</div><div class="menu-item" onclick="openMessenger()">💬 Messenger</div><div class="menu-item">🔔 Notifications</div><div class="menu-item">📅 Événements</div><div class="menu-item">⚙️ Paramètres</div></div><div class="premium"><h3>👑 IM'AFRICA</h3><h2>Premium</h2><p>Une nouvelle expérience sociale.</p><button>Découvrir</button></div></aside>
+<main><div class="stories" id="stories"><button class="story story-create" type="button" onclick="openStoryCreator()"><span><b>＋</b>Créer une story</span></button></div>
 <div class="composer"><h3>Quoi de neuf ?</h3><br><textarea id="postInput" placeholder="Partagez quelque chose avec le monde..."></textarea><div class="composer-actions"><button class="action-btn" type="button" onclick="chooseMedia('image/*')">📷 Photo</button><button class="action-btn" type="button" onclick="chooseMedia('video/mp4,video/webm,video/quicktime')">🎥 Vidéo</button><button class="publish" type="button" onclick="publishPost()">Publier</button></div><input id="mediaInput" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" hidden onchange="previewMedia(event)"><div id="mediaPreview" style="margin-top:10px"></div><small style="display:block;margin-top:10px;color:#888">Photos et vidéos : formats image courants et MP4/WebM/MOV, taille maximale conseillée 50 MB.</small></div>
 <div id="feedMessage" aria-live="polite">Chargement des publications...</div><div id="feed"><article class="post"><div class="post-header"><div class="avatar">IA</div><div><strong>IM'AFRICA Officiel ✓</strong><br><small>Publication officielle · 🌍</small></div></div><div class="post-text">Bienvenue sur IM'AFRICA ! 🌍✨<br>Une nouvelle génération de connexion mondiale commence ici. Ensemble, partageons nos cultures, nos idées et nos ambitions.<br><br>One World. One Connection.<br>#IMAFRICA #OneWorld</div><img class="post-image" src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1000" alt="Ville moderne"><div class="post-stats">❤️ 12 K réactions · 1,2 K commentaires · 2,8 K partages</div><div class="post-actions"><button onclick="likePost(this)">♡ J'aime</button><button onclick="commentPost(this)">💬 Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-box"><input placeholder="Écrire un commentaire..."><button onclick="sendComment(this)">Envoyer</button></div></article></div></main>
 <aside class="rightbar"><div class="card"><h3>Suggestions pour vous</h3><div class="suggestion"><div class="avatar">AB</div><strong>Africa Business</strong><button>Suivre</button></div><div class="suggestion"><div class="avatar">CA</div><strong>Culture Africaine</strong><button>Suivre</button></div><div class="suggestion"><div class="avatar">TA</div><strong>Tech Afrique</strong><button>Suivre</button></div><div class="suggestion"><div class="avatar">JA</div><strong>Jeunesse Africaine</strong><button>Suivre</button></div></div><div class="card"><h3>🔥 Tendances</h3><div class="trend"><strong>#IMAFRICA</strong><br><small>Communauté mondiale</small></div><div class="trend"><strong>#OneWorld</strong><br><small>Culture et connexion</small></div><div class="trend"><strong>#InnovationAfrica</strong><br><small>Technologie</small></div></div></aside></div>
-<nav class="mobile-nav"><button class="active" title="Accueil">🏠</button><button title="Amis" onclick="openFriends()">👥</button><button title="Créer une publication" onclick="document.getElementById('postInput').focus()">➕</button><button title="IM-AFRICA LIVE" onclick="openLiveStudio()" style="color:#c83d32">🔴</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Profil" onclick="openAuth()">👤</button></nav><footer><strong>IM'AFRICA</strong><br>One World. One Connection.<br><br>© 2026 IM'AFRICA — All rights reserved.</footer>
+<nav class="mobile-nav"><button class="active">🏠</button><button>👥</button><button onclick="document.getElementById('postInput').focus()">➕</button><button onclick="openMessenger()">💬</button><button onclick="openAuth()">👤</button></nav><footer><strong>IM'AFRICA</strong><br>One World. One Connection.<br><br>© 2026 IM'AFRICA — All rights reserved.</footer>
 
 <div class="msg-overlay" id="messengerOverlay" onclick="if(event.target===this)closeMessenger()">
 <section class="msg-panel" role="dialog" aria-label="Messagerie privée">
 <aside class="msg-sidebar"><div class="msg-top"><h2>💬 Messages</h2><div class="msg-top-actions"><button class="msg-close" onclick="document.getElementById('avatarPicker').click()" title="Changer ma photo">📷</button><button class="msg-close" onclick="toggleMessengerMenu()" title="Plus d’options">⋮</button><button class="msg-close" onclick="closeMessenger()" title="Fermer">×</button></div><div class="msg-options-menu" id="msgOptionsMenu"><button type="button" onclick="createGroup();toggleMessengerMenu(false)">＋ Créer un groupe</button><button type="button" onclick="toggleCallHistory();toggleMessengerMenu(false)">📞 Historique des appels</button><button type="button" onclick="enableMessageNotifications();toggleMessengerMenu(false)">🔔 Activer les notifications</button></div></div><input id="avatarPicker" type="file" accept="image/*" hidden onchange="uploadProfilePhoto(this.files[0])">
 <input class="msg-search" id="memberSearch" placeholder="Rechercher un membre..." oninput="searchMembers(this.value)"><div class="msg-status" id="msgStatus"></div><div id="callHistory" style="display:none;max-height:190px;overflow:auto;padding:0 10px 10px"></div><div class="msg-list" id="conversationList"><div class="msg-hint">Vos conversations apparaîtront ici.</div></div></aside>
-<section class="msg-chat"><div class="msg-chat-head" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="msg-back" onclick="showConversationList()" aria-label="Retour aux conversations">‹</button><span id="chatTitle">Sélectionnez un membre</span><label class="translate-language-label" title="Langue de traduction">🌐 <select id="messageTranslateLanguage" aria-label="Langue de traduction"><option value="fr">Français</option><option value="en">English</option><option value="ln">Lingala</option><option value="sw">Kiswahili</option><option value="es">Español</option><option value="pt">Português</option><option value="ar">العربية</option><option value="zh">中文</option></select></label><button id="groupAddButton" type="button" onclick="addGroupMembers()" style="display:none;border:0;border-radius:18px;padding:7px 10px;background:#fff1ce;color:#805c13;font-weight:bold">＋ Membres</button><div class="call-actions"><button type="button" onclick="startCall('audio')" title="Appel audio">📞</button><button type="button" onclick="startCall('video')" title="Appel vidéo">🎥</button></div></div>
+<section class="msg-chat"><div class="msg-chat-head" style="display:flex;align-items:center;gap:8px"><button type="button" class="msg-back" onclick="showConversationList()" aria-label="Retour aux conversations">‹</button><span id="chatTitle">Sélectionnez un membre</span><button id="groupAddButton" type="button" onclick="addGroupMembers()" style="display:none;border:0;border-radius:18px;padding:7px 10px;background:#fff1ce;color:#805c13;font-weight:bold">＋ Membres</button><div class="call-actions"><button type="button" onclick="startCall('audio')" title="Appel audio">📞</button><button type="button" onclick="startCall('video')" title="Appel vidéo">🎥</button></div></div>
 <div class="msg-chat-body" id="messageList"><div class="msg-hint">Recherchez un membre par son nom pour commencer une conversation privée.</div></div>
 <div id="replyPreview" class="msg-reply-preview"><div><strong id="replyPreviewTitle">Réponse à</strong><span id="replyPreviewText"></span></div><button type="button" onclick="cancelMessageReply()" aria-label="Annuler la réponse">×</button></div><form class="msg-compose" id="messageForm"><div class="sticker-picker" id="stickerPicker"><div class="sticker-picker-head"><span>Stickers IM-AFRICA</span><button type="button" onclick="toggleStickerPicker(false)" style="border:0;background:none;font-size:20px;color:#805c13">×</button></div><div class="sticker-tabs" id="stickerTabs"><button type="button" class="active" data-category="all">Tous</button><button type="button" data-category="love">❤️ Amour</button><button type="button" data-category="fun">😂 Humour</button><button type="button" data-category="hello">👋 Salutations</button><button type="button" data-category="africa">🌍 Afrique</button></div><div class="sticker-grid" id="stickerGrid"></div></div><input id="messageFile" type="file" accept="image/*" hidden onchange="previewMessageImage(this.files[0])"><button class="attach-btn" type="button" onclick="document.getElementById('messageFile').click()" title="Joindre une image" disabled id="attachMessageButton">📎</button><button class="sticker-trigger" type="button" id="stickerTrigger" onclick="toggleStickerPicker()" title="Choisir un sticker" disabled>😊</button><button class="attach-btn" type="button" id="recordAudioButton" title="Maintenir pour enregistrer, relâcher pour envoyer" disabled>🎙️</button><span id="messageFileName" class="msg-file-name"></span><textarea id="messageInput" maxlength="5000" rows="1" placeholder="Écrire un message..." autocomplete="off" disabled></textarea><button id="sendMessageButton" type="submit" disabled>Envoyer</button></form>
 </section></section></div>
@@ -615,10 +247,8 @@ header{height:68px;padding:0 max(14px,calc((100vw - 1280px)/2));background:#fff;
 <div class="story-viewer" id="storyViewer" onclick="if(event.target===this)closeStoryViewer()"><div class="story-viewer-box"><div class="story-progress"><span id="storyProgressBar"></span></div><div class="story-viewer-head"><strong id="storyViewerName">Story</strong><button class="story-close" onclick="closeStoryViewer()">Fermer ✕</button></div><div class="story-viewer-content" id="storyViewerContent"></div><div style="display:flex;justify-content:space-between;padding:10px 14px;font-size:12px;color:#ddd"><span id="storyViewerTime"></span><span id="storyViewerViews"></span></div><div id="storyViewerPeople" style="display:none;padding:0 14px 10px;font-size:12px;color:#eee;max-height:90px;overflow:auto"></div><div id="storyReactionResults" style="display:none;padding:0 14px 10px;font-size:13px;color:#fff;max-height:100px;overflow:auto"></div><div id="storyReactionBar" style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:4px 10px 10px"><button class="story-close" onclick="reactToStory('❤️')">❤️</button><button class="story-close" onclick="reactToStory('😂')">😂</button><button class="story-close" onclick="reactToStory('🔥')">🔥</button><button class="story-close" onclick="reactToStory('👏')">👏</button><button class="story-close" onclick="reactToStory('😍')">😍</button><button class="story-close" onclick="replyToStory()">💬 Répondre</button></div><div style="display:flex;justify-content:space-between;padding:0 14px 12px"><button class="story-close" onclick="previousStory()">‹ Précédente</button><button class="story-close" onclick="nextStory()">Suivante ›</button><button class="story-close" id="deleteStoryButton" onclick="deleteCurrentStory()" style="display:none">Supprimer</button></div></div></div>
 <div class="friends-overlay" id="globalSearchOverlay" onclick="if(event.target===this)closeGlobalSearch()"><div class="friends-panel"><button class="friends-close" onclick="closeGlobalSearch()">✕</button><h2>🔎 Recherche IM-AFRICA</h2><input id="globalSearchInput" type="search" placeholder="Compte, publication, photo ou vidéo..." oninput="scheduleGlobalSearch()"><div id="globalSearchResults" class="friends-note">Recherchez dans les membres et les publications.</div></div></div>
 <div class="friends-overlay" id="profileOverlay" onclick="if(event.target===this)closeProfile()"><div class="friends-panel"><button class="friends-close" onclick="closeProfile()">✕</button><div id="profileContent"></div></div></div>
-<div class="friends-overlay" id="friendsOverlay" onclick="if(event.target===this)closeFriends()"><div class="friends-panel"><button class="friends-close" onclick="closeFriends()">✕</button><h2>🌍 Explorer IM-AFRICA</h2><p class="friends-note">Découvrez des membres et développez votre réseau.</p><input id="friendSearch" type="search" placeholder="Rechercher un membre par son nom..." oninput="searchFriendDirectory()"><div id="friendSearchResults" class="friends-note">Recherchez des membres d’IM-AFRICA.</div><div class="friends-section explore-section"><h3>✨ Suggestions de membres</h3><div id="exploreSuggestions" class="friends-note">Chargement des suggestions...</div></div><div class="friends-section"><h3>📩 Demandes reçues</h3><div id="friendIncoming" class="friends-note">Chargement...</div></div><div class="friends-section"><h3>📤 Demandes envoyées</h3><div id="friendOutgoing" class="friends-note">Chargement...</div></div><div class="friends-section"><h3>🤝 Ma liste d’amis</h3><div id="friendList" class="friends-note">Chargement...</div></div></div></div>
+<div class="friends-overlay" id="friendsOverlay" onclick="if(event.target===this)closeFriends()"><div class="friends-panel"><button class="friends-close" onclick="closeFriends()">✕</button><h2>👥 Mes amis</h2><input id="friendSearch" type="search" placeholder="Rechercher un membre par son nom..." oninput="searchFriendDirectory()"><div id="friendSearchResults" class="friends-note">Recherchez des membres d’IM-AFRICA.</div><div class="friends-section"><h3>📩 Demandes reçues</h3><div id="friendIncoming" class="friends-note">Chargement...</div></div><div class="friends-section"><h3>📤 Demandes envoyées</h3><div id="friendOutgoing" class="friends-note">Chargement...</div></div><div class="friends-section"><h3>🤝 Ma liste d’amis</h3><div id="friendList" class="friends-note">Chargement...</div></div></div></div>
 <div class="auth-overlay" id="authOverlay"><div class="auth-box"><button class="auth-close" type="button" onclick="closeAuth()">✕</button><h2>🌍 IM'AFRICA</h2><p id="authSubtitle">Connectez-vous à votre communauté mondiale.</p><form id="authForm"><input id="fullName" type="text" placeholder="Votre nom complet" autocomplete="name"><input id="email" type="email" placeholder="Adresse e-mail" required autocomplete="email"><input id="password" type="password" placeholder="Mot de passe (8 caractères minimum)" required minlength="8" autocomplete="current-password"><button class="auth-main" id="authSubmit" type="submit">Se connecter</button></form><div class="auth-switch"><span id="switchText">Nouveau sur IM'AFRICA ?</span><button id="switchButton" type="button" onclick="toggleAuthMode()">Créer un compte</button></div><p id="authMessage" role="status"></p></div></div>
-
-<div class="notif-overlay" id="notificationCenter" onclick="if(event.target===this)closeNotificationCenter()"><section class="notif-panel" role="dialog" aria-modal="true" aria-labelledby="notifTitle"><div class="notif-head"><div><h2 id="notifTitle">🔔 Notifications</h2><p>Votre activité récente sur IM-AFRICA</p></div><button class="notif-close" type="button" onclick="closeNotificationCenter()" aria-label="Fermer">×</button></div><div class="notif-list"><div class="notif-item"><div class="notif-icon">👥</div><div class="notif-copy"><strong>Demandes d’amitié</strong><small>Consultez les personnes qui souhaitent vous ajouter.</small></div><span class="notif-count" id="notifFriendCount">0</span><button class="notif-action" type="button" onclick="closeNotificationCenter();openFriends()">Voir</button></div><div class="notif-item"><div class="notif-icon">❤️</div><div class="notif-copy"><strong>Mentions J’aime</strong><small>Réactions reçues sur vos publications.</small></div><span class="notif-count" id="notifLikeCount">0</span></div><div class="notif-item"><div class="notif-icon">💬</div><div class="notif-copy"><strong>Commentaires</strong><small>Nouveaux commentaires sur vos publications.</small></div><span class="notif-count" id="notifCommentCount">0</span></div><div class="notif-item"><div class="notif-icon">📖</div><div class="notif-copy"><strong>Réactions aux stories</strong><small>Réactions reçues sur vos stories.</small></div><span class="notif-count" id="notifStoryCount">0</span></div><div class="notif-item"><div class="notif-icon">🔁</div><div class="notif-copy"><strong>Republications</strong><small>Vos publications partagées par d’autres membres.</small></div><span class="notif-count" id="notifRepostCount">0</span></div><div class="notif-item"><div class="notif-icon">✉️</div><div class="notif-copy"><strong>Messages privés</strong><small>Retrouvez vos nouvelles conversations dans Messenger.</small></div><button class="notif-action" type="button" onclick="closeNotificationCenter();openMessenger()">Ouvrir</button></div></div><div class="notif-footer">One World. One Connection. · IM-AFRICA</div></section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script>
@@ -842,17 +472,6 @@ async function addGroupMembers(){
 
 async function startConversation(member){setMsgStatus("Ouverture...");const {data:mine}=await supabaseClient.from("conversation_members").select("conversation_id").eq("user_id",currentUser.id);const ids=(mine||[]).map(x=>x.conversation_id);if(ids.length){const {data:rows}=await supabaseClient.from("conversation_members").select("conversation_id,user_id").in("conversation_id",ids).eq("user_id",member.id);if(rows?.length){const {data:direct}=await supabaseClient.from("conversations").select("id,is_group").in("id",rows.map(x=>x.conversation_id)).eq("is_group",false);if(direct?.length){const {data:participants}=await supabaseClient.from("conversation_members").select("user_id").eq("conversation_id",direct[0].id);if(participants?.length===2){await openConversation(direct[0].id,member.full_name||"Membre");return}}}}const {data:c,error}=await supabaseClient.from("conversations").insert([{created_by:currentUser.id}]).select("id").single();if(error){setMsgStatus("Création impossible : "+error.message);return}const {error:me}=await supabaseClient.from("conversation_members").insert([{conversation_id:c.id,user_id:currentUser.id}]);if(me){setMsgStatus("Erreur : "+me.message);return}const {error:them}=await supabaseClient.from("conversation_members").insert([{conversation_id:c.id,user_id:member.id}]);if(them){setMsgStatus("Erreur : "+them.message);return}setMsgStatus("");await loadConversations();await openConversation(c.id,member.full_name||"Membre")}
 function safeText(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
-
-const translationCache=new Map();
-function selectedTranslationLanguage(){return document.getElementById('messageTranslateLanguage')?.value||'fr'}
-async function translateMessageBubble(button,textNode,original){
- const lang=selectedTranslationLanguage();const key=lang+'|'+original;let output=button.parentElement.querySelector('.message-translation');
- if(output){output.remove();button.textContent='🌐 Traduire';return}
- output=document.createElement('span');output.className='message-translation';output.textContent='Traduction en cours…';button.insertAdjacentElement('beforebegin',output);button.disabled=true;
- try{let translated=translationCache.get(key);if(!translated){const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(original)+'&langpair='+encodeURIComponent('autodetect|'+lang);const response=await fetch(url);if(!response.ok)throw new Error('Service de traduction indisponible');const data=await response.json();translated=data?.responseData?.translatedText;if(!translated)throw new Error(data?.responseDetails||'Aucune traduction reçue');translated=translated.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;/g,"'").replace(/&quot;/g,'"');translationCache.set(key,translated)}output.textContent=translated;button.textContent='Masquer la traduction'}
- catch(error){output.textContent='Traduction indisponible pour le moment. Vérifiez votre connexion et réessayez.';console.warn('Traduction IM-AFRICA:',error)}
- finally{button.disabled=false}
-}
 async function openConversation(id,name,isGroup=false){toggleStickerPicker(false);document.querySelector(".msg-panel").classList.add("chat-open");toggleMessengerMenu(false);activeConversationId=id;document.getElementById("chatTitle").textContent=name;document.getElementById("groupAddButton").style.display=isGroup?"inline-block":"none";document.getElementById("messageInput").disabled=false;document.getElementById("sendMessageButton").disabled=false;document.getElementById("attachMessageButton").disabled=false;document.getElementById("stickerTrigger").disabled=false;document.getElementById("recordAudioButton").disabled=false;document.getElementById("messageList").innerHTML='<div class="msg-hint">Chargement...</div>';if(messageChannel){await supabaseClient.removeChannel(messageChannel);messageChannel=null}await loadMessages();await markConversationRead(id);await refreshReadStates();loadConversations();messageChannel=supabaseClient.channel("chat-"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+id},p=>{if(activeConversationId===id){const box=document.getElementById("messageList");const stickToBottom=box.scrollHeight-box.scrollTop-box.clientHeight<140;renderMessage(p.new).then(()=>{if(stickToBottom)scrollMessagesToBottom()});markConversationRead(id);refreshReadStates()}}).subscribe()}
 async function loadMessages(){const conversationAtLoad=activeConversationId;const {data,error}=await supabaseClient.from("messages").select("id,sender_id,content,media_path,created_at,reply_to_message_id").eq("conversation_id",conversationAtLoad).order("created_at",{ascending:true}).order("id",{ascending:true});const box=document.getElementById("messageList");if(conversationAtLoad!==activeConversationId)return;box.replaceChildren();if(error){box.innerHTML='<div class="msg-hint">Erreur : '+safeText(error.message)+'</div>';return}if(!data?.length){box.innerHTML='<div class="msg-hint">Envoyez le premier message !</div>';return}for(const message of data){if(conversationAtLoad!==activeConversationId)return;await renderMessage(message)}scrollMessagesToBottom()}
 function previewMessageImage(file){pendingMessageImage=file||null;const label=document.getElementById("messageFileName");if(!file){label.textContent="";return}if(!file.type.startsWith("image/")||file.size>10*1024*1024){alert("Choisissez une image de 10 MB maximum.");document.getElementById("messageFile").value="";pendingMessageImage=null;label.textContent="";return}label.textContent="📷 "+file.name;const preview=document.createElement("button");preview.type="button";preview.textContent=" ×";preview.title="Retirer la photo";preview.style.cssText="border:0;background:transparent;color:#a33;font-weight:bold";preview.onclick=()=>{pendingMessageImage=null;document.getElementById("messageFile").value="";label.textContent=""};label.append(preview)}
@@ -876,7 +495,7 @@ async function renderMessageNow(m){
  }
  const forwardedVoice=typeof m.content==="string"&&m.content.startsWith("[[IMAFRICA_FORWARDED_VOICE]]");
  const visibleContent=forwardedVoice?m.content.replace("[[IMAFRICA_FORWARDED_VOICE]]","").trim():m.content;
- if(visibleContent){const t=document.createElement("span");t.textContent=visibleContent;b.append(t);if([...visibleContent].length<=4&&/[😀-🙏🌍-🫶]/u.test(visibleContent))b.classList.add("sticker-message");else{const translate=document.createElement("button");translate.type="button";translate.className="message-translate-btn";translate.textContent="🌐 Traduire";translate.onclick=()=>translateMessageBubble(translate,t,visibleContent);b.append(translate)}}
+ if(visibleContent){const t=document.createElement("span");t.textContent=visibleContent;b.append(t);if([...visibleContent].length<=4&&/[😀-🙏🌍-🫶]/u.test(visibleContent))b.classList.add("sticker-message")}
  if(m.media_path){const isAudio=/\.(webm|ogg|mp3|m4a|wav|aac)$/i.test(m.media_path);const {data,error}=await supabaseClient.storage.from("message-media").createSignedUrl(m.media_path,3600);if(!error&&data?.signedUrl){if(isAudio){
    if(forwardedVoice){const label=document.createElement("div");label.className="voice-forwarded";label.textContent="↪ Transféré";b.append(label)}
    const player=document.createElement("div");player.className="voice-player";
@@ -1221,6 +840,33 @@ async function openMemberProfile(person){
  const desc=document.createElement('p');desc.className='profile-subtitle';desc.textContent='Membre de la communauté IM-AFRICA';box.append(desc);
  const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='🌍 One World. One Connection.';box.append(badge);
  const divider=document.createElement('div');divider.className='profile-divider';box.append(divider);
+ // Statistiques et galerie réelles : aucune donnée fictive n'est affichée.
+ const stats=document.createElement('div');stats.className='profile-stats';
+ const stat=document.createElement('div');stat.className='profile-stat';
+ const count=document.createElement('strong');count.textContent='…';
+ const label=document.createElement('span');label.textContent='Publications';
+ stat.append(count,label);stats.append(stat);box.append(stats);
+ try{
+   const {count:postCount}=await supabaseClient.from('posts').select('id',{count:'exact',head:true}).eq('author_id',member.id);
+   count.textContent=String(postCount??0);
+ }catch(e){count.textContent='—'}
+ const galleryTitle=document.createElement('h3');galleryTitle.className='profile-gallery-title';galleryTitle.textContent='Publications récentes';box.append(galleryTitle);
+ const gallery=document.createElement('div');gallery.className='profile-gallery';gallery.textContent='Chargement des publications…';box.append(gallery);
+ try{
+   const {data:recentPosts,error}=await supabaseClient.from('posts').select('id,content,media_url,media_type,created_at').eq('author_id',member.id).order('created_at',{ascending:false}).limit(6);
+   gallery.replaceChildren();
+   if(error) throw error;
+   if(!recentPosts?.length){gallery.classList.add('profile-gallery-empty');gallery.textContent='Aucune publication pour le moment.';}
+   else recentPosts.forEach(post=>{
+     const tile=document.createElement('article');tile.className='profile-gallery-tile';
+     if(post.media_url && post.media_type==='image'){
+       const image=document.createElement('img');image.src=post.media_url;image.alt='Publication de '+(member.full_name||'ce membre');image.loading='lazy';tile.append(image);
+     }else{
+       const visual=document.createElement('div');visual.className='profile-gallery-placeholder';visual.textContent=post.media_type==='video'?'▶':'🌍';tile.append(visual);
+     }
+     const caption=document.createElement('p');caption.textContent=(post.content|| (post.media_type==='video'?'Vidéo':'Publication')).slice(0,90);tile.append(caption);gallery.append(tile);
+   });
+ }catch(e){gallery.textContent='Les publications ne sont pas disponibles pour le moment.';gallery.classList.add('profile-gallery-empty')}
  const actions=document.createElement('div');actions.className='profile-actions';
  const add=document.createElement('button');add.className='profile-secondary';add.textContent='👥 Ajouter en ami';add.onclick=async()=>{await sendFriendRequest(member.id)};
  const msg=document.createElement('button');msg.className='profile-primary';msg.textContent='💬 Envoyer un message';msg.onclick=()=>{closeProfile();openMessenger();startConversation({id:member.id,full_name:member.full_name||'Membre'})};
@@ -1346,15 +992,13 @@ async function startRepostNotifications(){
   repostUnreadCount++;renderNotificationBadge();await showExtraNotification('🔁 Votre publication a été repostée',profile?.full_name||repost.author_name||'Un membre IM-AFRICA','a reposté votre publication.',original.id);
  }).subscribe(status=>{console.info('IM-AFRICA repost Realtime :',status);if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.error('Notifications repost :',status)});
 }
-async function openFriendNotifications(){if(!currentUser){openAuth();return;}await refreshFriendBadge();const panel=document.getElementById("notificationCenter");if(panel)panel.style.display="flex";const values={notifFriendCount:friendPendingCount,notifLikeCount:likeUnreadCount,notifCommentCount:commentUnreadCount,notifStoryCount:storyUnreadCount,notifRepostCount:repostUnreadCount};for(const [id,value] of Object.entries(values)){const el=document.getElementById(id);if(el)el.textContent=value>99?"99+":String(value||0);}}
-function closeNotificationCenter(){const panel=document.getElementById("notificationCenter");if(panel)panel.style.display="none";}
-function openFriends(){if(!currentUser){openAuth();return}document.getElementById('friendsOverlay').style.display='flex';document.getElementById('friendSearch').value='';document.getElementById('friendSearchResults').textContent='Recherchez des membres d’IM-AFRICA.';loadFriendCenter();loadExploreSuggestions()}
+async function openFriendNotifications(){if(!currentUser){openAuth();return;}openFriends();await refreshFriendBadge();if("Notification" in window && Notification.permission==="default"){const permission=await Notification.requestPermission();if(permission==="granted")alert("Les notifications de demandes d’amis sont activées.");}}
+function openFriends(){if(!currentUser){openAuth();return}document.getElementById('friendsOverlay').style.display='flex';document.getElementById('friendSearch').value='';document.getElementById('friendSearchResults').textContent='Recherchez des membres d’IM-AFRICA.';loadFriendCenter()}
 function closeFriends(){document.getElementById('friendsOverlay').style.display='none'}
 function friendRow(name,detail,buttons=[]){const row=document.createElement('div');row.className='friend-row';const label=document.createElement('div');label.className='friend-name';const strong=document.createElement('strong');strong.textContent=name||'Membre';label.append(strong);if(detail){const small=document.createElement('div');small.className='friends-note';small.textContent=detail;label.append(small)}row.append(label);buttons.forEach(b=>{const btn=document.createElement('button');btn.textContent=b.text;btn.onclick=b.action;row.append(btn)});return row}
-async function loadExploreSuggestions(){if(!currentUser)return;const box=document.getElementById('exploreSuggestions');if(!box)return;box.textContent='Recherche de membres...';const {data:people,error}=await supabaseClient.from('profiles').select('id,full_name,city').neq('id',currentUser.id).limit(24);if(error){box.textContent='Suggestions indisponibles : '+error.message;return}if(!people?.length){box.textContent='Aucun autre membre pour le moment.';return}const {data:requests,error:re}=await supabaseClient.from('friend_requests').select('requester_id,addressee_id,status').or('requester_id.eq.'+currentUser.id+',addressee_id.eq.'+currentUser.id);if(re){box.textContent='Impossible de charger les relations : '+re.message;return}const rel=new Map((requests||[]).map(r=>[r.requester_id===currentUser.id?r.addressee_id:r.requester_id,r]));box.replaceChildren();let shown=0;for(const person of people){const relation=rel.get(person.id);if(relation?.status==='accepted')continue;let action={text:'Ajouter en ami',action:()=>sendFriendRequest(person.id)};if(relation?.status==='pending')action={text:relation.requester_id===currentUser.id?'En attente':'Répondre',action:()=>loadFriendCenter()};const detail=person.city?person.city+' · Membre IM-AFRICA':'Membre IM-AFRICA';box.append(friendRow(person.full_name,detail,[action]));shown++;if(shown>=12)break}if(!shown)box.textContent='Vous connaissez déjà tous les membres proposés. Revenez bientôt !'}
 async function loadFriendCenter(){if(!currentUser)return;const incoming=document.getElementById('friendIncoming'),outgoing=document.getElementById('friendOutgoing'),list=document.getElementById('friendList');[incoming,outgoing,list].forEach(x=>x.textContent='Chargement...');const {data:req,error}=await supabaseClient.from('friend_requests').select('id,requester_id,addressee_id,status,created_at').or('requester_id.eq.'+currentUser.id+',addressee_id.eq.'+currentUser.id).order('created_at',{ascending:false});if(error){[incoming,outgoing,list].forEach(x=>x.textContent='Erreur : '+error.message);return}const rows=req||[],ids=[...new Set(rows.flatMap(r=>[r.requester_id,r.addressee_id]).filter(id=>id!==currentUser.id))];let profiles=[];if(ids.length){const {data:p,error:pe}=await supabaseClient.from('profiles').select('id,full_name,avatar_url').in('id',ids);if(pe)console.warn(pe.message);profiles=p||[]}const names=new Map(profiles.map(p=>[p.id,p.full_name||'Membre']));incoming.replaceChildren();outgoing.replaceChildren();list.replaceChildren();const received=rows.filter(r=>r.addressee_id===currentUser.id&&r.status==='pending'),sent=rows.filter(r=>r.requester_id===currentUser.id&&r.status==='pending'),accepted=rows.filter(r=>r.status==='accepted');for(const r of received)incoming.append(friendRow(names.get(r.requester_id),'Souhaite devenir votre ami',[{text:'Accepter',action:()=>respondFriend(r.id,'accepted')},{text:'Refuser',action:()=>respondFriend(r.id,'declined')} ]));for(const r of sent)outgoing.append(friendRow(names.get(r.addressee_id),'Demande en attente',[{text:'Annuler',action:()=>deleteFriendRequest(r.id)}]));const friendIds=[...new Set(accepted.map(r=>r.requester_id===currentUser.id?r.addressee_id:r.requester_id))];for(const id of friendIds)list.append(friendRow(names.get(id),'Ami sur IM-AFRICA',[{text:'Retirer',action:()=>removeFriend(id)}]));if(!received.length)incoming.textContent='Aucune demande reçue.';if(!sent.length)outgoing.textContent='Aucune demande envoyée.';if(!friendIds.length)list.textContent='Votre liste d’amis est vide.'}
 async function searchFriendDirectory(){clearTimeout(friendSearchTimer);friendSearchTimer=setTimeout(async()=>{const box=document.getElementById('friendSearchResults'),term=document.getElementById('friendSearch').value.trim();if(term.length<2){box.textContent='Saisissez au moins 2 caractères.';return}box.textContent='Recherche...';const {data,error}=await supabaseClient.from('profiles').select('id,full_name').ilike('full_name','%'+term+'%').neq('id',currentUser.id).limit(15);if(error){box.textContent='Erreur : '+error.message;return}box.replaceChildren();if(!data?.length){box.textContent='Aucun membre trouvé.';return}for(const person of data){const {data:existing}=await supabaseClient.from('friend_requests').select('id,status,requester_id,addressee_id').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+person.id+'),and(requester_id.eq.'+person.id+',addressee_id.eq.'+currentUser.id+')').limit(1);const old=existing?.[0];let btn=null;if(!old)btn={text:'Ajouter en ami',action:()=>sendFriendRequest(person.id)};else if(old.status==='accepted')btn={text:'Déjà ami',action:()=>{}};else if(old.status==='pending'&&old.requester_id===currentUser.id)btn={text:'En attente',action:()=>{}};else if(old.status==='pending')btn={text:'Répondre aux demandes',action:()=>loadFriendCenter()};else btn={text:'Ajouter à nouveau',action:()=>sendFriendRequest(person.id)};box.append(friendRow(person.full_name,'Membre IM-AFRICA',btn?[btn]:[]))}},350)}
-async function sendFriendRequest(id){if(!currentUser)return;const {data:existing,error:checkError}=await supabaseClient.from('friend_requests').select('id,status').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+currentUser.id+')').limit(1);if(checkError){alert('Vérification impossible : '+checkError.message);return}if(existing?.[0]?.status==='pending'||existing?.[0]?.status==='accepted'){alert('Une demande existe déjà ou vous êtes déjà amis.');return}if(existing?.[0]?.status==='declined'){const {error}=await supabaseClient.from('friend_requests').delete().eq('id',existing[0].id);if(error){alert(error.message);return}}const {error}=await supabaseClient.from('friend_requests').insert([{requester_id:currentUser.id,addressee_id:id,status:'pending'}]);if(error){alert('Demande non envoyée : '+error.message);return}alert('Demande d’ami envoyée !');await loadFriendCenter();await loadExploreSuggestions()}
+async function sendFriendRequest(id){if(!currentUser)return;const {data:existing,error:checkError}=await supabaseClient.from('friend_requests').select('id,status').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+currentUser.id+')').limit(1);if(checkError){alert('Vérification impossible : '+checkError.message);return}if(existing?.[0]?.status==='pending'||existing?.[0]?.status==='accepted'){alert('Une demande existe déjà ou vous êtes déjà amis.');return}if(existing?.[0]?.status==='declined'){const {error}=await supabaseClient.from('friend_requests').delete().eq('id',existing[0].id);if(error){alert(error.message);return}}const {error}=await supabaseClient.from('friend_requests').insert([{requester_id:currentUser.id,addressee_id:id,status:'pending'}]);if(error){alert('Demande non envoyée : '+error.message);return}alert('Demande d’ami envoyée !');await loadFriendCenter();await searchMembers()}
 async function respondFriend(id,status){const {error}=await supabaseClient.from('friend_requests').update({status}).eq('id',id).eq('addressee_id',currentUser.id);if(error){alert('Impossible de répondre : '+error.message);return}await loadFriendCenter()}
 async function deleteFriendRequest(id){const {error}=await supabaseClient.from('friend_requests').delete().eq('id',id);if(error){alert(error.message);return}await loadFriendCenter()}
 async function removeFriend(id){if(!confirm('Retirer cette personne de vos amis ?'))return;const {error}=await supabaseClient.from('friend_requests').delete().eq('status','accepted').or('and(requester_id.eq.'+currentUser.id+',addressee_id.eq.'+id+'),and(requester_id.eq.'+id+',addressee_id.eq.'+currentUser.id+')');if(error){alert('Suppression impossible : '+error.message);return}await loadFriendCenter()}
@@ -1384,63 +1028,6 @@ if ('serviceWorker' in navigator) {
       });
   });
 }
-</script>
-
-
-<div class="live-overlay" id="liveOverlay" onclick="if(event.target===this)closeLiveStudio()" aria-hidden="true">
- <section class="live-shell" role="dialog" aria-modal="true" aria-labelledby="liveTitle">
-  <div class="live-stage">
-   <div class="live-top"><span class="live-pill" id="liveBadge">APERÇU</span><span class="live-viewers">👁 <b id="liveViewerCount">0</b> spectateur</span><button class="live-close" onclick="closeLiveStudio()" aria-label="Fermer">×</button></div>
-   <video id="liveCamera" autoplay muted playsinline></video>
-   <div class="live-stage-placeholder" id="livePlaceholder"><div class="live-big">🎥</div><h2>Votre espace LIVE</h2><p>Activez votre caméra pour préparer votre direct.</p></div>
-   <div class="live-stage-bottom"><button type="button" onclick="liveReaction('❤️')">❤️</button><button type="button" onclick="liveReaction('🔥')">🔥</button><button type="button" onclick="liveReaction('👏')">👏</button><button type="button" onclick="liveSwitchCamera()">🔄 Caméra</button></div>
-  </div>
-  <aside class="live-side">
-   <div class="live-side-head"><h2 id="liveTitle">🌍 IM-AFRICA LIVE</h2><p>Préparez votre diffusion en direct</p></div>
-   <div class="live-disclaimer">ℹ️ Version de préparation : la caméra et l’interface sont disponibles, mais la diffusion publique en temps réel, les spectateurs distants et les invitations nécessitent encore un service de streaming.</div>
-   <div class="live-comments" id="liveComments"><div class="live-comment"><strong>IM-AFRICA</strong>Bienvenue dans votre studio LIVE !</div></div>
-   <form class="live-comment-form" onsubmit="sendLiveComment(event)"><input id="liveCommentInput" maxlength="250" placeholder="Écrire un commentaire…" aria-label="Commentaire du direct"><button type="submit">Envoyer</button></form>
-   <div class="live-controls"><button type="button" onclick="startLiveCamera()">📷 Activer caméra</button><button type="button" onclick="liveSwitchCamera()">🔄 Retourner</button><button type="button" class="live-start" onclick="prepareLiveBroadcast()">🔴 Démarrer le LIVE</button><button type="button" class="live-end" onclick="stopLiveCamera()">Arrêter caméra</button></div>
-   <div class="live-status" id="liveStatus" aria-live="polite">Votre caméra n’est pas activée.</div>
-  </aside>
- </section>
-</div>
-<script>
-let imAfricaLiveStream=null,imAfricaLiveFacing='user';
-function openLiveStudio(){const panel=document.getElementById('liveOverlay');panel.style.display='flex';panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
-function closeLiveStudio(){stopLiveCamera();const panel=document.getElementById('liveOverlay');panel.style.display='none';panel.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-async function startLiveCamera(){const status=document.getElementById('liveStatus');if(!navigator.mediaDevices?.getUserMedia){status.textContent='Caméra indisponible dans ce navigateur ou contexte.';return;}try{stopLiveCamera();imAfricaLiveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:imAfricaLiveFacing},audio:true});const video=document.getElementById('liveCamera');video.srcObject=imAfricaLiveStream;video.style.display='block';document.getElementById('livePlaceholder').style.display='none';status.textContent='Caméra et micro activés. Vous êtes en aperçu privé.';document.getElementById('liveBadge').textContent='APERÇU PRIVÉ';}catch(error){status.textContent=error.name==='NotAllowedError'?'Autorisez l’accès à la caméra et au micro.':'Impossible d’activer la caméra : '+error.message;}}
-function stopLiveCamera(){if(imAfricaLiveStream){imAfricaLiveStream.getTracks().forEach(track=>track.stop());imAfricaLiveStream=null;}const video=document.getElementById('liveCamera');if(video){video.pause();video.srcObject=null;video.style.display='none';}const placeholder=document.getElementById('livePlaceholder');if(placeholder)placeholder.style.display='block';const status=document.getElementById('liveStatus');if(status)status.textContent='Votre caméra n’est pas activée.';const badge=document.getElementById('liveBadge');if(badge)badge.textContent='APERÇU';}
-async function liveSwitchCamera(){imAfricaLiveFacing=imAfricaLiveFacing==='user'?'environment':'user';if(imAfricaLiveStream)await startLiveCamera();}
-function prepareLiveBroadcast(){const status=document.getElementById('liveStatus');status.textContent='Pour lancer une diffusion visible par les autres membres, il faudra connecter un serveur de streaming. Votre aperçu caméra reste privé.';if(!imAfricaLiveStream)startLiveCamera();}
-function sendLiveComment(event){event.preventDefault();const input=document.getElementById('liveCommentInput'),value=input.value.trim();if(!value)return;const row=document.createElement('div');row.className='live-comment';const name=document.createElement('strong');name.textContent=currentUser?.user_metadata?.full_name||currentUser?.email||'Vous';row.append(name,document.createTextNode(value));document.getElementById('liveComments').appendChild(row);row.scrollIntoView({block:'end'});input.value='';}
-function liveReaction(emoji){const row=document.createElement('div');row.className='live-comment';row.textContent=emoji+' Vous avez réagi';document.getElementById('liveComments').appendChild(row);}
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.getElementById('liveOverlay')?.style.display==='flex')closeLiveStudio();});
-</script>
-
-
-<script>
-(function(){
-  function attachCommunityPhoto(){
-    const target=document.querySelector('.home-hero-photo');
-    if(!target || target.querySelector('img')) return;
-    const candidates=[...document.querySelectorAll('#feed img, .post img')];
-    const img=candidates.find(el=>el.complete && el.naturalWidth>180 && !el.closest('.avatar'));
-    if(img){
-      const visual=document.createElement('img');
-      visual.src=img.currentSrc||img.src;
-      visual.alt='Photo partagée par la communauté IM-AFRICA';
-      target.appendChild(visual);
-    }
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attachCommunityPhoto);
-  else attachCommunityPhoto();
-  const feed=document.getElementById('feed');
-  if(feed && window.MutationObserver){
-    new MutationObserver(()=>setTimeout(attachCommunityPhoto,250)).observe(feed,{childList:true,subtree:true});
-  }
-  setTimeout(attachCommunityPhoto,1200);
-})();
 </script>
 
 </body></html>
