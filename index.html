@@ -588,35 +588,50 @@ header{height:68px;padding:0 max(14px,calc((100vw - 1280px)/2));background:#fff;
 }
 
 
-/* IM-AFRICA — finition premium harmonisée, CSS uniquement */
-:root{--gold:#c99a32;--gold-deep:#a97816;--gold-soft:#fff7e6;--line:#eee8dc;--text:#292824}
-html{scroll-behavior:smooth} body{background:#f7f7f5;color:var(--text);-webkit-font-smoothing:antialiased}
-header{background:rgba(255,255,255,.96);border-bottom:1px solid #eee9df;box-shadow:0 3px 18px rgba(40,32,13,.035);backdrop-filter:blur(14px)}
-.logo{letter-spacing:-.8px}.logo span{color:#25231f}
-.search{background:#f5f4f1;border:1px solid #efede8;transition:.2s}.search:focus{background:#fff;border-color:#d8b45f;box-shadow:0 0 0 3px rgba(201,154,50,.12)}
-.header-actions button{transition:transform .18s,color .18s}.header-actions button:hover{color:var(--gold-deep);transform:translateY(-1px)}
-#authButton,.publish{background:linear-gradient(135deg,#bd891d,#dfb64f);box-shadow:0 4px 12px rgba(169,120,22,.18)}
-.container{align-items:start}.menu,.card,.composer,#feed .post{border:1px solid var(--line);box-shadow:0 5px 22px rgba(35,29,16,.045)}
-.menu,.card{border-radius:18px}.menu-item{transition:background .18s,color .18s,transform .18s}.menu-item:hover{transform:translateX(2px)}
-.premium{background:linear-gradient(145deg,#f6e4b7,#d4a33b);box-shadow:inset 0 1px rgba(255,255,255,.55)}
-.stories{scrollbar-width:none}.stories::-webkit-scrollbar{display:none}.story{transition:transform .2s,box-shadow .2s}.story:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(169,120,22,.15)}
-.composer{border-radius:18px}.composer textarea:focus{border-color:#d5ae52;box-shadow:0 0 0 3px rgba(201,154,50,.10);background:#fff}
-.action-btn,.publish,.mobile-nav button{transition:transform .16s,box-shadow .16s,background .16s}.action-btn:hover,.publish:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(169,120,22,.12)}
-#feed .post{border-radius:18px;transition:box-shadow .2s,transform .2s}#feed .post:hover{box-shadow:0 8px 26px rgba(35,29,16,.075)}
-#feed .post-image{background:#f1eee8}#feed .post-actions button{font-weight:650;transition:background .16s,color .16s}#feed .post-actions button:active{transform:scale(.98)}
-.mobile-nav{border-color:#e9e2d5;box-shadow:0 8px 30px rgba(30,25,15,.14)}.mobile-nav button.active{color:#936a18;background:#fff3d8}
-button{ -webkit-tap-highlight-color:transparent } :focus-visible{outline:2px solid #c99a32;outline-offset:2px}
-@media(max-width:650px){
- body{background:#f8f8f6}header{box-shadow:0 2px 12px rgba(30,25,15,.05)}
- .container{padding-left:10px;padding-right:10px}.stories{gap:13px;padding-top:9px}
- .story{box-shadow:0 2px 8px rgba(169,120,22,.10)}
- .composer{border-radius:16px;box-shadow:0 4px 16px rgba(35,29,16,.045)}
- #feed .post{border-radius:16px}#feed .post-image{max-height:410px;object-fit:cover}
- .mobile-nav{height:59px;border-radius:20px;bottom:7px;background:rgba(255,255,255,.97)}
- .mobile-nav button{font-size:11px}
+/* ===== Ajustement de centrage tablette et mobile =====
+   Conserve le design actuel ; recentre la colonne principale et lui donne
+   toute la largeur disponible lorsque les colonnes latérales disparaissent.
+*/
+@media (max-width: 950px) {
+  .container {
+    display: block !important;
+    width: 100%;
+    max-width: 920px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .container > .sidebar,
+  .container > .rightbar {
+    display: none !important;
+  }
+  .container > main {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
-
+@media (max-width: 650px) {
+  .container {
+    max-width: 560px;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .container > main,
+  .live-hub,
+  .composer,
+  #feed,
+  #feedMessage {
+    width: 100%;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
 </style>
 </head><body>
 <header><div class="logo">🌍 IM’<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
