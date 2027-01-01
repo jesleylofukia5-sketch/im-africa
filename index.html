@@ -645,6 +645,12 @@ body{width:100%;min-width:0;max-width:100%;margin:0 auto;overflow-x:hidden;}
   .mobile-nav{width:100%;left:0;right:0;}
   img,video{max-width:100%;}
 }
+
+/* V10 — outils locaux de confidentialité (en attente de synchronisation Supabase) */
+#profileContent .privacy-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#profileContent .privacy-actions button{border:1px solid #ead9b5;background:#fffaf0;color:#765719;border-radius:18px;padding:9px 12px;font-weight:650;font-size:12px}
+.privacy-settings-box{margin:14px auto 0;max-width:380px;text-align:left;background:#fffaf0;border:1px solid #f0e4ca;border-radius:14px;padding:12px}
+.privacy-settings-box label{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:13px;color:#514a3d}
 </style>
 </head><body>
 <header><div class="logo">🌍 IM’<span>AFRICA</span></div><input class="search" id="search" placeholder="Rechercher..." onkeydown="if(event.key==='Enter')runGlobalSearch()" oninput="scheduleGlobalSearch()"><div class="header-actions"><button title="Accueil" onclick="window.scrollTo({top:0,behavior:'smooth'})">🏠</button><button title="Messages" onclick="openMessenger()">💬</button><button title="Demandes d’amis et notifications" onclick="openFriendNotifications()" style="position:relative">🔔<span id="friendNotifBadge" style="display:none;position:absolute;top:-5px;right:-8px;background:#d93025;color:white;border-radius:12px;font-size:10px;min-width:19px;height:19px;line-height:15px;padding:2px 5px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0003">0</span></button><span id="userName"></span><button id="authButton" onclick="openAuth()">Connexion</button></div></header>
@@ -673,6 +679,7 @@ body{width:100%;min-width:0;max-width:100%;margin:0 auto;overflow-x:hidden;}
 <div class="story-viewer" id="storyViewer" onclick="if(event.target===this)closeStoryViewer()"><div class="story-viewer-box"><div class="story-progress"><span id="storyProgressBar"></span></div><div class="story-viewer-head"><strong id="storyViewerName">Story</strong><button class="story-close" onclick="closeStoryViewer()">Fermer ✕</button></div><div class="story-viewer-content" id="storyViewerContent"></div><div style="display:flex;justify-content:space-between;padding:10px 14px;font-size:12px;color:#ddd"><span id="storyViewerTime"></span><span id="storyViewerViews"></span></div><div id="storyViewerPeople" style="display:none;padding:0 14px 10px;font-size:12px;color:#eee;max-height:90px;overflow:auto"></div><div id="storyReactionResults" style="display:none;padding:0 14px 10px;font-size:13px;color:#fff;max-height:100px;overflow:auto"></div><div id="storyReactionBar" style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:4px 10px 10px"><button class="story-close" onclick="reactToStory('❤️')">❤️</button><button class="story-close" onclick="reactToStory('😂')">😂</button><button class="story-close" onclick="reactToStory('🔥')">🔥</button><button class="story-close" onclick="reactToStory('👏')">👏</button><button class="story-close" onclick="reactToStory('😍')">😍</button><button class="story-close" onclick="replyToStory()">💬 Répondre</button></div><div style="display:flex;justify-content:space-between;padding:0 14px 12px"><button class="story-close" onclick="previousStory()">‹ Précédente</button><button class="story-close" onclick="nextStory()">Suivante ›</button><button class="story-close" id="deleteStoryButton" onclick="deleteCurrentStory()" style="display:none">Supprimer</button></div></div></div>
 <div class="friends-overlay" id="globalSearchOverlay" onclick="if(event.target===this)closeGlobalSearch()"><div class="friends-panel"><button class="friends-close" onclick="closeGlobalSearch()">✕</button><h2>🔎 Recherche IM-AFRICA</h2><input id="globalSearchInput" type="search" placeholder="Compte, publication, photo ou vidéo..." oninput="scheduleGlobalSearch()"><div id="globalSearchResults" class="friends-note">Recherchez dans les membres et les publications.</div></div></div>
 <div class="friends-overlay" id="profileOverlay" onclick="if(event.target===this)closeProfile()"><div class="friends-panel"><button class="friends-close" onclick="closeProfile()">✕</button><div id="profileContent"></div></div></div>
+<div class="friends-overlay" id="privacySettingsOverlay" onclick="if(event.target===this)this.style.display='none'"><div class="friends-panel"><button class="friends-close" onclick="document.getElementById('privacySettingsOverlay').style.display='none'">✕</button><h2>🔒 Confidentialité du profil</h2><p class="friends-note">Choisissez les informations que vous souhaitez afficher. Ces préférences sont actuellement enregistrées sur cet appareil.</p><div class="privacy-settings-box"><label><input type="checkbox" id="privacy_city" checked> Afficher ma ville</label><label><input type="checkbox" id="privacy_teaches" checked> Afficher ce que j’enseigne</label><label><input type="checkbox" id="privacy_learns" checked> Afficher ce que j’apprends</label></div><button type="button" onclick="savePrivacySettings()" style="margin-top:12px;border:0;border-radius:20px;padding:11px 16px;background:#c99a32;color:white;font-weight:bold">Enregistrer</button></div></div>
 <div class="friends-overlay" id="friendsOverlay" onclick="if(event.target===this)closeFriends()"><div class="friends-panel"><button class="friends-close" onclick="closeFriends()">✕</button><h2>🌍 Explorer IM-AFRICA</h2><p class="friends-note">Découvrez des membres et développez votre réseau.</p><input id="friendSearch" type="search" placeholder="Rechercher un membre par son nom..." oninput="searchFriendDirectory()"><div id="friendSearchResults" class="friends-note">Recherchez des membres d’IM-AFRICA.</div><div class="friends-section explore-section"><h3>✨ Suggestions de membres</h3><div id="exploreSuggestions" class="friends-note">Chargement des suggestions...</div></div><div class="friends-section"><h3>📩 Demandes reçues</h3><div id="friendIncoming" class="friends-note">Chargement...</div></div><div class="friends-section"><h3>📤 Demandes envoyées</h3><div id="friendOutgoing" class="friends-note">Chargement...</div></div><div class="friends-section"><h3>🤝 Ma liste d’amis</h3><div id="friendList" class="friends-note">Chargement...</div></div></div></div>
 <div class="auth-overlay" id="authOverlay"><div class="auth-box"><button class="auth-close" type="button" onclick="closeAuth()">✕</button><h2>🌍 IM'AFRICA</h2><p id="authSubtitle">Connectez-vous à votre communauté mondiale.</p><form id="authForm"><input id="fullName" type="text" placeholder="Votre nom complet" autocomplete="name"><input id="email" type="email" placeholder="Adresse e-mail" required autocomplete="email"><input id="password" type="password" placeholder="Mot de passe (8 caractères minimum)" required minlength="8" autocomplete="current-password"><button class="auth-main" id="authSubmit" type="submit">Se connecter</button></form><div class="auth-switch"><span id="switchText">Nouveau sur IM'AFRICA ?</span><button id="switchButton" type="button" onclick="toggleAuthMode()">Créer un compte</button></div><p id="authMessage" role="status"></p></div></div>
 
@@ -1336,7 +1343,8 @@ async function openMemberProfile(person){
  const title=document.createElement('h2');title.className='profile-name';title.textContent=member.full_name||'Membre IM-AFRICA';box.append(title);
  const desc=document.createElement('p');desc.className='profile-subtitle';desc.textContent='Membre de la communauté IM-AFRICA';box.append(desc);
  const badge=document.createElement('span');badge.className='profile-badge';badge.textContent='🌍 One World. One Connection.';box.append(badge);
- const details=[['📍 Ville',member.city],['📚 Enseigne',member.teaches],['🎯 Apprend',member.learns]].filter(x=>x[1]&&String(x[1]).trim());
+ const privacyPrefs=JSON.parse(localStorage.getItem('imafrica_privacy_settings')||'{}');
+ const details=[['📍 Ville',member.city,'city'],['📚 Enseigne',member.teaches,'teaches'],['🎯 Apprend',member.learns,'learns']].filter(x=>x[1]&&String(x[1]).trim()&&(member.id===currentUser?.id||privacyPrefs[x[2]]!==false));
  if(details.length){const detailBox=document.createElement('div');detailBox.style.cssText='text-align:left;margin:18px auto 0;max-width:360px';for(const [label,value] of details){const line=document.createElement('p');line.style.cssText='padding:9px 0;border-bottom:1px solid #f0e8d8;color:#514a3d;font-size:14px';const strong=document.createElement('strong');strong.textContent=label+' : ';line.append(strong,document.createTextNode(String(value)));detailBox.append(line)}box.append(detailBox)}
  const divider=document.createElement('div');divider.className='profile-divider';box.append(divider);
  const actions=document.createElement('div');actions.className='profile-actions';
@@ -1344,8 +1352,31 @@ async function openMemberProfile(person){
  const msg=document.createElement('button');msg.className='profile-primary';msg.textContent='💬 Envoyer un message';msg.onclick=()=>{closeProfile();openMessenger();startConversation({id:member.id,full_name:member.full_name||'Membre'})};
  if(currentUser&&currentUser.id===member.id){add.style.display='none';msg.textContent='💬 Ouvrir ma messagerie'}
  actions.append(add,msg);box.append(actions);
+ if(currentUser&&currentUser.id===member.id){const prefs=document.createElement('button');prefs.className='profile-secondary';prefs.textContent='🔒 Confidentialité';prefs.onclick=()=>openPrivacySettings();actions.append(prefs)}
+ if(currentUser&&currentUser.id!==member.id){
+  const privacy=document.createElement('div');privacy.className='privacy-actions';
+  const blocked=JSON.parse(localStorage.getItem('imafrica_blocked_users')||'[]');
+  const block=document.createElement('button');block.textContent=blocked.includes(member.id)?'🔓 Débloquer':'🚫 Bloquer';
+  block.onclick=()=>{let ids=JSON.parse(localStorage.getItem('imafrica_blocked_users')||'[]');if(ids.includes(member.id)){ids=ids.filter(id=>id!==member.id);alert('Membre retiré de votre liste locale de blocage.');}else{if(!confirm('Ajouter ce membre à votre liste locale de blocage ? Cette action ne bloque pas encore ses accès sur le serveur.'))return;ids.push(member.id);alert('Membre ajouté à votre liste locale de blocage. Le blocage serveur sera activé après connexion à Supabase.');}localStorage.setItem('imafrica_blocked_users',JSON.stringify(ids));block.textContent=ids.includes(member.id)?'🔓 Débloquer':'🚫 Bloquer';};
+  const report=document.createElement('button');report.textContent='⚑ Signaler';report.onclick=()=>{const reason=prompt('Pourquoi souhaitez-vous signaler ce membre ? (Le signalement sera enregistré localement sur cet appareil uniquement.)');if(reason&&reason.trim()){const reports=JSON.parse(localStorage.getItem('imafrica_local_reports')||'[]');reports.push({user_id:member.id,name:member.full_name||'Membre',reason:reason.trim(),created_at:new Date().toISOString()});localStorage.setItem('imafrica_local_reports',JSON.stringify(reports));alert('Signalement enregistré sur cet appareil. Il ne sera transmis à l’administration qu’après intégration de Supabase.');}};
+  privacy.append(block,report);box.append(privacy);
+ }
 }
 function closeProfile(){document.getElementById('profileOverlay').style.display='none'}
+
+function openPrivacySettings(){
+ const overlay=document.getElementById('privacySettingsOverlay');if(!overlay)return;
+ const saved=JSON.parse(localStorage.getItem('imafrica_privacy_settings')||'{}');
+ ['city','teaches','learns'].forEach(key=>{const el=document.getElementById('privacy_'+key);if(el)el.checked=saved[key]!==false;});
+ overlay.style.display='flex';
+}
+function savePrivacySettings(){
+ const settings={};['city','teaches','learns'].forEach(key=>{const el=document.getElementById('privacy_'+key);settings[key]=!!(el&&el.checked)});
+ localStorage.setItem('imafrica_privacy_settings',JSON.stringify(settings));
+ document.getElementById('privacySettingsOverlay').style.display='none';
+ alert('Préférences enregistrées sur cet appareil. Leur application aux profils des autres membres nécessitera Supabase.');
+}
+
 
 // --- INITIALISATION CENTRALISEE DES NOTIFICATIONS ---
 async function startAllNotificationListeners(){
